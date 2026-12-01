@@ -4,6 +4,7 @@
 
 - 페이지: `index.html`
 - 사진: `story_photos/`
+- 캠퍼스 지도 자료: `campus_osm/`
 - 자료 기준일: 생활 정보 2026-11-30, 기후 평년값 1991–2020
 
 숫자와 설명은 참고용입니다. 값마다 페이지 안의 [1] [2] 링크로 원래 출처를 달아 두었습니다.
@@ -24,7 +25,8 @@
 ### 그 밖의 자료
 
 - IPEDS Fall 2024(미국 교육부), via [Education Data Portal](https://educationdata.urban.org/documentation/), Urban Institute, under ODC Attribution License(2026-11-29 조회): 대학원 유학생 비율
-- © OpenStreetMap contributors, ODbL 1.0(https://www.openstreetmap.org/copyright): 학과 좌표 일부, 동네 스케치의 점 일부, 근처 마트, 차 이동 시간(OSRM 경로 계산)
+- © OpenStreetMap contributors, ODbL 1.0(https://www.openstreetmap.org/copyright): 학과 좌표 일부, 동네 스케치의 점 일부, 근처 마트, 차 이동 시간(OSRM 경로 계산), 캠퍼스 탭의 건물·길·물·공원 지도(2026-12-01 자료)
+  - `campus_osm/*.json`(캠퍼스 탭 지도 자료)은 [OpenStreetMap](https://www.openstreetmap.org/copyright) 자료에서 만든 파생 데이터베이스입니다. © OpenStreetMap contributors이며, [Open Database License(ODbL 1.0)](https://opendatacommons.org/licenses/odbl/1-0/)로 제공합니다. 다른 라이선스는 붙이지 않았고, 다시 배포할 때도 같은 라이선스와 출처 표시를 지켜야 합니다.
 - 기상청 기후평년값 1991–2020(서울, 지점 108): 위키백과 'Template:Seoul weatherbox'에 실린 값
 - Tax Foundation 2026 주 소득세 표, 각 대학·학과·대학원생회 공식 페이지, 위키백과
 - 한인 커뮤니티·블로그 후기: 내용을 요약하고 짧게 인용했으며, 글마다 원문 링크를 달았습니다. 글쓴이의 이름과 아이디는 적지 않았습니다.
@@ -156,4 +158,5 @@ THIS SOFTWARE.
 
 - 사진: 위 표에 적은 각 사진의 라이선스
 - 지도 경계선: 위 ISC 고지
+- 캠퍼스 지도 자료(`campus_osm/*.json`): OpenStreetMap 자료에서 만든 파생 데이터베이스, © OpenStreetMap contributors, [Open Database License(ODbL 1.0)](https://opendatacommons.org/licenses/odbl/1-0/)
 - 이 페이지의 글과 코드: 따로 라이선스를 붙이지 않았습니다.
