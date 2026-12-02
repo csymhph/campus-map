@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <title>미국 대학원 캠퍼스 생활 지도</title>
+<meta name="color-scheme" content="light dark">
 <script>
-/* Theme is the viewer's choice (default light), not the system or host setting; storage may be unavailable */
-(() => { let t = "light"; try { if (localStorage.getItem("campus-life-map:theme") === "dark") t = "dark"; } catch (e) {} document.documentElement.setAttribute("data-theme", t); })();
+/* Theme is the viewer's choice (default light), not the system or host setting; storage may be unavailable. The color scheme is
+   set with it before the first paint, so browsers with a forced dark mode leave the page's own colors alone */
+(() => { let t = "light"; try { if (localStorage.getItem("campus-life-map:theme") === "dark") t = "dark"; } catch (e) {} document.documentElement.setAttribute("data-theme", t); document.documentElement.style.colorScheme = t; })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,6 +101,10 @@
   --scrim: rgba(0, 0, 0, 0.66);
   color-scheme: dark;
 }
+/* Each theme declares its color scheme, and every surface has explicit colors (forced dark modes key off missing ones) */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+html { background: var(--bg); color: var(--ink); }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -127,6 +133,7 @@ h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; line-height: 
   .layout { grid-template-columns: minmax(0, 1.45fr) minmax(380px, 1fr); align-items: start; }
 }
 .mapcard, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+.mapcard, .panel { color: var(--ink); }
 
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
@@ -153,11 +160,12 @@ h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; line-height: 
 #map .inner { fill: none; stroke: var(--land-edge); stroke-width: 1; vector-effect: non-scaling-stroke; }
 #map .outer { fill: none; stroke: var(--coast); stroke-width: 0.9; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 #map .foreign { fill: none; stroke: var(--foreign); stroke-width: 0.9; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-#map .ctry { fill: var(--faint); font: 500 11px var(--font-ui); letter-spacing: 0.3em; }
+#map .ctry { fill: var(--faint); font: 500 11px var(--font-ui); letter-spacing: 0.3em; text-rendering: geometricPrecision; }
 #map .lead { fill: none; stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
 #map .truept { fill: var(--muted); }
 .mk { cursor: pointer; outline: none; }
-.mk .hit { fill: var(--ink); fill-opacity: 0; }
+.mk .hit { fill: none; stroke: none; pointer-events: all; }   /* invisible tap area: no paint, no opacity */
+.mk circle { shape-rendering: geometricPrecision; }
 .mk .dot { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
 .mk .negm { fill: none; stroke: var(--glyph); stroke-width: 2.25; stroke-linecap: round; visibility: hidden; pointer-events: none; }
 .mk.is-neg .negm { visibility: visible; }
@@ -168,9 +176,10 @@ h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; line-height: 
 .mk:hover .dot { stroke: var(--ink); stroke-width: 2.5; }
 .mk.on .ring { stroke: var(--sel); }
 .mk:focus-visible .ring { stroke: var(--focus); stroke-width: 2.5; stroke-dasharray: 3 2; }
-.mk .nm { font: 500 11px var(--font-ui); fill: var(--ink); stroke: var(--surface); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
+/* labels: the halo is the map's land color (opaque theme token), so it separates text from lines without a pale glow */
+.mk .nm { font: 500 11px var(--font-ui); fill: var(--ink); stroke: var(--land); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; pointer-events: none; text-rendering: geometricPrecision; }
 .mk.on .nm { font-weight: 700; }
-#tag text { font: 600 12.5px var(--font-ui); fill: var(--ink); stroke: var(--surface); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; }
+#tag text { font: 600 12.5px var(--font-ui); fill: var(--ink); stroke: var(--land); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; text-rendering: geometricPrecision; }
 
 .picker { display: grid; gap: 7px; padding: 10px 12px 12px; border-top: 1px solid var(--line); }
 .pg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -287,7 +296,7 @@ ol.keys { padding-left: 1.5em; }
 .cfig { margin: 0; }
 .ctitle { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: 0.8125rem; font-weight: 500; margin-bottom: 4px; }
 .ctitle span { font-weight: 400; color: var(--muted); }
-.chart { display: block; width: 100%; height: auto; }
+.chart { display: block; width: 100%; height: auto; background: var(--surface); }
 .chart .gl { stroke: var(--line); stroke-width: 1; }
 .chart .g0 { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 3 3; }
 .chart .ax { fill: var(--muted); font: 10px var(--font-data); }
@@ -343,7 +352,7 @@ ol.keys { padding-left: 1.5em; }
 .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin-bottom: 8px; }
 .sec-head h2 { font-size: 1.0625rem; font-weight: 600; margin: 0; }
 .hint { margin: 0; font-size: 0.8125rem; color: var(--muted); }
-.tscroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.tscroll { overflow-x: auto; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; }
 #cmp { border-collapse: collapse; width: 100%; min-width: 1180px; font-size: 0.8125rem; }
 #cmp th, #cmp td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: top; }
 #cmp td.wrapc { white-space: normal; min-width: 8.5em; max-width: 11em; }
@@ -436,7 +445,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
 .cv-hint { margin: 14px 0 0; font-size: 0.75rem; color: var(--faint); }
 .scn:not(.cover) > * { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
 .scn.in > * { opacity: 1; transform: none; }
-.sk { display: block; width: 100%; max-width: 560px; height: auto; margin: 2px 0 6px; }
+.sk { display: block; width: 100%; max-width: 560px; height: auto; margin: 2px 0 6px; background: var(--surface); }
 .sk .paper { fill: var(--paper); stroke: var(--paper-line); stroke-width: 1; }
 .sk .wf { fill: var(--paper-water); stroke: none; }
 .sk .wl { fill: none; stroke: var(--paper-water-edge); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -453,7 +462,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
 .nbl li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; overflow-wrap: anywhere; }
 .nbl .n { width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; background: var(--paper-dot); color: var(--paper-dot-tx); font: 600 0.6875rem/20px var(--font-data); text-align: center; }
 .nbl .n.none { background: none; }
-.strip { display: block; width: 100%; max-width: 560px; height: auto; }
+.strip { display: block; width: 100%; max-width: 560px; height: auto; background: var(--surface); }
 .strip .gl { stroke: var(--line); stroke-width: 1; }
 .strip .ax, .strip .mo { fill: var(--muted); font: 10px var(--font-ui); }
 .strip .rng { fill: var(--band); }
@@ -469,7 +478,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
 .crd li { overflow-wrap: anywhere; }
 /* 캠퍼스 tab */
 .cmbox { position: relative; }
-.cmap { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
+.cmap { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; background: var(--surface); touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
 .cmap.zoomed { touch-action: none; cursor: grab; }
 .cmap:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .cm-land { fill: var(--land); }
@@ -541,7 +550,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   .mlegend .lgs { flex-wrap: nowrap; flex-basis: auto; }
   .mlegend .ln { display: none; }
   .srcline { display: none; }   /* the map keeps its OpenStreetMap credit in the corner (.map-cr) */
-  .map-wrap { position: relative; flex: 1 1 0; min-height: 0; }
+  .map-wrap { position: relative; flex: 1 1 0; min-height: 0; background: var(--surface); }
   #map { width: 100%; height: 100%; }
   .map-cr { display: block; position: absolute; right: 6px; bottom: 4px; margin: 0; font-size: 0.6875rem; color: var(--muted); background: color-mix(in srgb, var(--surface) 82%, transparent); padding: 0 4px; border-radius: 3px; }
   .picker { display: block; padding: 6px 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--surface); }
@@ -576,7 +585,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   .tscroll, .hint-wide { display: none; }
   .hint-phone { display: inline; }
   .cmp-cards { display: grid; gap: 10px; }
-  .ccard { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 10px 12px 12px; cursor: pointer; min-width: 0; }
+  .ccard { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 10px 12px 12px; cursor: pointer; min-width: 0; }
   .ccard.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
   .ccard-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
   .ccard-h button { background: none; border: 0; padding: 0; font-size: 1rem; font-weight: 600; cursor: pointer; text-align: left; }
@@ -731,7 +740,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   const root = document.documentElement;
   let theme = "light";
   try { if (localStorage.getItem(THEME_KEY) === "dark") theme = "dark"; } catch (e) { theme = "light"; }
-  const applyTheme = () => { if (root.getAttribute("data-theme") !== theme) root.setAttribute("data-theme", theme); };
+  const applyTheme = () => { if (root.getAttribute("data-theme") !== theme) root.setAttribute("data-theme", theme); if (root.style) root.style.colorScheme = theme; };
   applyTheme();
   if (typeof MutationObserver === "function") new MutationObserver(applyTheme).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   const argmin = (a) => a.indexOf(Math.min(...a));
