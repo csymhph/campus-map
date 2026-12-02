@@ -540,20 +540,23 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .scn:not(.cover) > * { opacity: 1; transform: none; transition: none; }
 }
-/* ---------- Phones (≤ 640px): the map is the screen and the school panel is a bottom sheet. Wider screens are unchanged:
-   the sheet bar, the map credit overlay, the peek numbers, the comparison cards and the phone hint exist only for phones. */
-.sheet-bar, .map-cr, .peek-keys, .cmp-cards, .hint-phone { display: none; }
-.sheet-scroll:focus { outline: none; }
+/* ---------- Phones (≤ 640px): the map is the screen. Tapping a school shows a summary card at the bottom; '자세히 보기' opens
+   the school panel full screen. No dragging. Wider screens are unchanged: the card, the panel's top bar, the map credit overlay,
+   the comparison cards and the phone hint exist only for phones. */
+.pcard, .pbar, .map-cr, .cmp-cards, .hint-phone { display: none; }
+.pscroll:focus, .pcard:focus { outline: none; }
 @media (max-width: 640px) {
   html { font-size: 19px; }   /* rem-based text: body 0.875rem = 16.6px, smallest notes 0.6875rem = 13px */
   body { font-size: 16px; padding-block: 10px 28px; }
+  .wrap { overflow-x: clip; }   /* guard: nothing may widen the page sideways (mobile browsers then widen fixed layers too) */
   .top { padding-bottom: 8px; margin-bottom: 8px; }
   h1 { font-size: 0.95rem; }
   .sub-h { margin-top: 2px; font-size: 0.6875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .seg.theme button { min-height: 32px; padding: 2px 9px; font-size: 0.6875rem; }
   .layout { gap: 12px; }
-  /* map screen: viewport height minus the header (set by the page script) */
-  .mapcard { display: flex; flex-direction: column; height: calc(100vh - var(--hdr, 120px)); height: calc(100dvh - var(--hdr, 120px)); min-height: 420px; }
+  /* map screen: the visible height (visualViewport, set by the page script) minus the header */
+  .mapcard { display: flex; flex-direction: column; box-sizing: border-box; height: calc(100vh - var(--hdr, 120px)); height: calc(100dvh - var(--hdr, 120px)); min-height: 420px; }
+  html.vv .mapcard { height: calc(var(--vvh) - var(--hdr, 120px)); }
   /* compact map controls: view buttons and the color selector on one row, the weather month/item row under them */
   .bar { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: 6px 10px; gap: 6px 8px; }
   .bar .wxctl { grid-column: 1 / -1; }
@@ -566,32 +569,56 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   .mlegend .lgs { flex-wrap: nowrap; flex-basis: auto; }
   .mlegend .ln { display: none; }
   .srcline { display: none; }   /* the map keeps its OpenStreetMap credit in the corner (.map-cr) */
-  .map-wrap { position: relative; flex: 1 1 0; min-height: 0; background: var(--surface); }
+  .map-wrap { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; background: var(--surface); }
   #map { width: 100%; height: 100%; }
+  .mk-tag { display: none; }   /* the selected school's map value is on the summary card */
   .map-cr { display: block; position: absolute; right: 6px; bottom: 4px; margin: 0; font-size: 0.6875rem; color: var(--muted); background: color-mix(in srgb, var(--surface) 82%, transparent); padding: 0 4px; border-radius: 3px; }
-  .picker { display: block; padding: 6px 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--surface); }
+  .picker { display: block; box-sizing: border-box; height: 48px; padding: 6px 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--surface); }
   .picker .pg { flex-wrap: nowrap; gap: 6px; padding: 0 10px; width: max-content; }
   .pick { min-height: 36px; font-size: 0.75rem; white-space: nowrap; }
-  html.sheet-open .picker { position: fixed; left: 0; right: 0; bottom: var(--sheet-h, 45vh); z-index: 31; border-top: 1px solid var(--line); }
-  html.sheet-full .picker { visibility: hidden; }
-  html.sheet-full, html.sheet-full body { overflow: hidden; }
-  /* bottom sheet: closed, peek (lower 45%), full (92%). The height changes (in whole pixels set by the page script), never a
-     transform: mobile browsers resample a translated layer, which reads as blur */
-  .panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden;
-    border-radius: 14px 14px 0 0; border-bottom: 0; box-shadow: 0 -1px 0 var(--line), 0 -3px 10px rgba(0, 0, 0, 0.12); visibility: hidden;
-    transition: height 0.26s ease, visibility 0s linear 0.26s; }
-  .panel[data-sheet="peek"] { height: var(--sheet-h, 45vh); visibility: visible; transition: height 0.26s ease; }
-  .panel[data-sheet="full"] { height: var(--sheet-full, 92vh); visibility: visible; transition: height 0.26s ease; }
-  .panel.dragging { transition: none; }
-  .sheet-bar { display: flex; align-items: center; flex: none; padding: 4px 6px 0 6px; touch-action: none; }
-  .sheet-grip { flex: 1; height: 32px; display: grid; place-items: center; background: none; border: 0; cursor: grab; }
-  .sheet-grip span { width: 44px; height: 5px; border-radius: 3px; background: var(--line); box-shadow: inset 0 0 0 1px var(--faint); }
-  .sheet-x { flex: none; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface-2); color: var(--ink); font-size: 1.05rem; line-height: 1; cursor: pointer; }
-  .sheet-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 0 16px 28px; }
-  .peek-keys { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 6px 0 0; font-size: 0.75rem; color: var(--muted); }
-  .peek-keys b { color: var(--ink); font-weight: 600; }
-  .sv-banner { height: 60px; }
-  /* tabs: a 4 × 2 grid that stays at the top of the sheet while its content scrolls */
+  /* with the card shown the map screen ends just above it: the whole map frame and its chip strip stay visible (the map keeps
+     its scale and shows less area; the page script pans the chosen dot into view) */
+  html.card-open .mapcard { min-height: 240px; height: calc(100dvh - var(--hdr, 120px) - var(--card-h, 200px) - 16px - env(safe-area-inset-bottom, 0px)); }
+  html.vv.card-open .mapcard { height: calc(var(--vvh) - var(--hdr, 120px) - var(--card-h, 200px) - 16px - env(safe-area-inset-bottom, 0px)); }
+  /* summary card: fixed above the bottom edge (and above a browser toolbar that overlays the page) */
+  .pcard { display: block; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--vv-gap, 0px)); z-index: 32;
+    box-sizing: border-box; max-width: 100%; min-width: 0; padding: 10px 12px 12px 14px; background: var(--surface); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08), 0 6px 18px rgba(0, 0, 0, 0.14); }
+  .pcard[hidden] { display: none; }
+  .pc-top { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+  .pc-tt { flex: 1 1 auto; min-width: 0; }
+  .pc-city { margin: 0; font-size: 0.6875rem; color: var(--muted); overflow-wrap: anywhere; }
+  .pc-name { margin: 0; font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
+  .pc-x { flex: none; width: 36px; height: 36px; margin: -2px -4px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--surface-2); color: var(--ink); font-size: 1.05rem; line-height: 1; cursor: pointer; }
+  .pc-id { margin: 4px 0 0; font-size: 0.75rem; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .pc-keys { margin: 6px 0 0; border-collapse: collapse; font-size: 0.75rem; line-height: 1.4; }
+  .pc-keys th { padding: 0 14px 0 0; font-weight: 400; color: var(--muted); text-align: left; white-space: nowrap; }
+  .pc-keys td { padding: 0 14px 0 0; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pc-val { margin: 2px 0 0; font-size: 0.6875rem; color: var(--muted); overflow-wrap: anywhere; }
+  .pc-act { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+  .pc-act button { min-width: 0; min-height: 44px; padding: 6px 8px; border: 1px solid var(--ink); border-radius: 8px; font: 600 0.75rem/1.3 var(--font-ui); cursor: pointer; overflow-wrap: anywhere; }
+  .pc-more { background: var(--ink); color: var(--surface); }
+  .pc-story { background: var(--surface); color: var(--ink); }
+  /* school panel: closed on the map screen; '자세히 보기' opens it full screen. A short fade/slide runs as a Web Animation that
+     is removed when it ends, so the resting panel has no transform */
+  .panel { display: none; }
+  html.pfull .panel { display: flex; flex-direction: column; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 40;
+    height: 100vh; height: 100dvh; box-sizing: border-box; max-width: 100%; min-width: 0; margin: 0; border: 0; border-radius: 0;
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+  html.vv.pfull .panel { height: var(--vvh); }
+  html.pfull, html.pfull body { overflow: hidden; }   /* the page behind stays put */
+  .pbar { display: flex; align-items: center; gap: 4px; flex: none; min-width: 0; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px 4px; border-bottom: 1px solid var(--line); background: var(--surface); }
+  .pback { flex: none; min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 600 0.8125rem/1 var(--font-ui); cursor: pointer; white-space: nowrap; }
+  .pbar-name { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pscroll { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 0 16px 28px; }
+  #p-head, #p-body { min-width: 0; overflow-wrap: anywhere; }
+  .pscroll img { max-width: 100%; }
+  .sv-banner { width: 100%; max-width: 100%; height: 60px; }
+  .tg { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+  .foot ul { grid-template-columns: minmax(0, 1fr); }
+  .foot li { min-width: 0; overflow-wrap: anywhere; }
+  /* tabs: a 4 × 2 grid that stays under the top bar while the panel content scrolls */
   .tabs { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 10px; background: var(--surface); }
   .tabs [role="tab"] { min-width: 0; padding: 9px 2px 9px; font-size: 0.75rem; min-height: 40px; }
   /* evidence links and fact-check badges stay small but get a 32px-tall tap area */
@@ -667,17 +694,18 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     </section>
 
     <aside class="panel" id="panel" aria-label="선택한 학교 정보">
-      <div class="sheet-bar">
-        <button type="button" class="sheet-grip" id="sheet-grip" aria-controls="panel" aria-expanded="false" aria-label="학교 정보 크게 보기"><span></span></button>
-        <button type="button" class="sheet-x" id="sheet-x" aria-label="학교 정보 닫기">×</button>
+      <div class="pbar">
+        <button type="button" class="pback" id="p-back">← 지도로</button>
+        <p class="pbar-name" id="pbar-name"></p>
       </div>
-      <div class="sheet-scroll" id="sheet-scroll" tabindex="-1">
+      <div class="pscroll" id="p-scroll" tabindex="-1">
         <div id="p-head"></div>
         <div class="tabs" role="tablist" aria-label="정보 종류" id="tabs"></div>
         <div id="p-body" role="tabpanel" tabindex="0"></div>
       </div>
     </aside>
   </div>
+  <div class="pcard" id="pcard" role="region" aria-label="선택한 학교 요약" tabindex="-1" hidden></div>
 
   <section class="compare" aria-labelledby="cmp-h">
     <div class="sec-head">
@@ -1112,11 +1140,18 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
       if (it < 110) nodes.forEach((n) => { n.x += (n.x0 - n.x) * 0.05; n.y += (n.y0 - n.y) * 0.05; });
     }
   }
+  let box0 = null;   // phones: the map box, scale and top-left map point at the last layout
   function layout() {
     const rc = svg.getBoundingClientRect(), w = rc.width;
     if (!w) return;
+    if (phoneMQ.matches && rc.height && box0 && (Math.abs(w - box0.w) >= 1 || Math.abs(rc.height - box0.h) >= 1)) {
+      /* the box changed (card shown or closed, browser toolbars): same scale and top-left corner, more or less map */
+      vb = { x: box0.x, y: box0.y, w: w / box0.k, h: rc.height / box0.k };
+      svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+    }
     k = phoneMQ.matches && rc.height ? Math.min(w / vb.w, rc.height / vb.h) : w / vb.w;   // phones: the map fills a taller box
     const offX = (w - vb.w * k) / 2, offY = rc.height ? (rc.height - vb.h * k) / 2 : 0;   // the SVG centers its content (meet)
+    box0 = phoneMQ.matches && rc.height ? { w, h: rc.height, k, x: vb.x - offX / k, y: vb.y - offY / k } : null;
     const coarse = coarseMQ.matches;
     const r = coarse ? 9 : 8, hit = phoneMQ.matches ? 22 : coarse ? 14 : 12, minD = 2 * r + (coarse ? 8 : 6);   // phones: 44 px hit areas
     const nodes = locs.map((l) => ({ x0: (l.px - vb.x) * k, y0: (l.py - vb.y) * k }));
@@ -1183,6 +1218,12 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   }
   function showTag(id) {
     tagId = id;
+    if (phoneMQ.matches) {
+      mkTag.hidden = true;
+      const pv = document.getElementById("pc-val");
+      if (pv && current) pv.textContent = `지도 색 · ${valueText(byId[current])}`;
+      return;
+    }
     if (!id || byId[id].sx === undefined) { mkTag.hidden = true; mkTag.textContent = ""; return; }
     const l = byId[id], W0 = Math.round(svg.getBoundingClientRect().width), right = l.sx < W0 - 190, ts = mkTag.style;
     mkTag.textContent = `${l.u} · ${valueText(l)}`;
@@ -1303,9 +1344,20 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     return `<p class="p-meta"><span>${esc(c.city)}${ev(p0.e.city)}</span></p>` +
       `<h2 class="p-name">${esc(c.u)}</h2>` +
       (c.pt.id ? `<p class="p-id">${esc(c.pt.id.t)}${ev(c.pt.id.e)}</p>` : "") + storyButton(c) +
-      `<ul class="progs">${c.progs.map((p) => `<li><span class="pn">${esc(p.short)}</span><span class="note">${esc(p.name)}${ev(p.e.program_name_ko)}</span></li>`).join("")}</ul>` +
-      `<p class="peek-keys">${c.progs.map((p) => `<span>${c.progs.length > 1 ? esc(p.tag) + " · " : ""}스타이펜드 <b>${isNum(p.f.stipend_annual_usd) ? usd(p.f.stipend_annual_usd) + (p.min ? "†" : "") : "미공개"}</b>` +
-        ` · 월 여유 <b>${p.x.lo ? sgn(p.x.lo.mkt) : "계산 못 함"}</b></span>`).join("")}</p>`;
+      `<ul class="progs">${c.progs.map((p) => `<li><span class="pn">${esc(p.short)}</span><span class="note">${esc(p.name)}${ev(p.e.program_name_ko)}</span></li>`).join("")}</ul>`;
+  }
+  /* phones: the summary card (sources and badges are in the full panel) */
+  function cardSummary(c) {
+    const multi = c.progs.length > 1;
+    return `<div class="pc-top"><div class="pc-tt"><p class="pc-city">${esc(c.city)}</p><h2 class="pc-name">${esc(c.u)}</h2></div>` +
+      `<button type="button" class="pc-x" id="pc-x" aria-label="요약 닫기">×</button></div>` +
+      (c.pt.id ? `<p class="pc-id">${esc(c.pt.id.t)}</p>` : "") +
+      `<table class="pc-keys"><thead><tr>${multi ? "<td></td>" : ""}<th scope="col">스타이펜드</th><th scope="col">월 여유</th></tr></thead><tbody>` +
+      c.progs.map((p) => `<tr>${multi ? `<th scope="row">${esc(p.tag)}</th>` : ""}<td>${isNum(p.f.stipend_annual_usd) ? usd(p.f.stipend_annual_usd) + (p.min ? "†" : "") : "미공개"}</td>` +
+        `<td>${p.x.lo ? sgn(p.x.lo.mkt) : "계산 못 함"}</td></tr>`).join("") + `</tbody></table>` +
+      `<p class="pc-val" id="pc-val"></p>` +
+      `<div class="pc-act"><button type="button" class="pc-more" id="pc-more">자세히 보기</button>` +
+      `<button type="button" class="pc-story" id="pc-story" aria-label="${esc(c.u)} 지역 이야기 보기">이 지역 이야기</button></div>`;
   }
 
   /* ---------- tabs ---------- */
@@ -1768,7 +1820,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     });
     pBody.setAttribute("aria-labelledby", "tab-" + t);
     pBody.innerHTML = renderTab(byId[current], tab);
-    if (phoneMQ.matches && sheetScroll.scrollTop > tabsEl.offsetTop) sheetScroll.scrollTop = tabsEl.offsetTop;
+    if (phoneMQ.matches && pScroll.scrollTop > tabsEl.offsetTop) pScroll.scrollTop = tabsEl.offsetTop;
   }
   tabsEl.addEventListener("click", (e) => { const b = e.target.closest("[role=tab]"); if (b) setTab(b.dataset.tab, false); });
   tabsEl.addEventListener("keydown", (e) => {
@@ -1887,10 +1939,10 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     $("#live").textContent = `${l.u} 정보를 표시했습니다`;
     if (phoneMQ.matches) {
       if (src !== "init" && src !== "story") {
-        if (sheet === "closed") setSheet("peek");
-        sheetScroll.scrollTop = 0;
-        sheetScroll.focus({ preventScroll: true });
-        if (src === "map" || src === "pick") reveal(l);
+        showCard(l);
+        pScroll.scrollTop = 0;
+        if (src === "table") openPanel();
+        else { pcard.focus({ preventScroll: true }); reveal(l); }
       }
       return;
     }
@@ -1899,74 +1951,117 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
       if (top < 0 || top > innerHeight - 140) panel.scrollIntoView({ behavior: reduceMQ.matches ? "auto" : "smooth", block: "start" });
     }
   }
-  /* ---------- phones: bottom sheet (closed | peek | full) over the map ---------- */
-  const sheetScroll = $("#sheet-scroll"), sheetBar = panel.querySelector(".sheet-bar"), grip = $("#sheet-grip"), rootEl = document.documentElement;
-  let sheet = "closed";
-  function sheetSizes() {   // whole CSS pixels: the peek and full heights, and the strip above the peek sheet
-    const vh = Math.round(window.visualViewport ? visualViewport.height : innerHeight);
-    rootEl.style.setProperty("--sheet-h", `${Math.round(vh * 0.45)}px`);
-    rootEl.style.setProperty("--sheet-full", `${Math.round(vh * 0.92)}px`);
+  /* ---------- phones: summary card at the bottom, full-screen panel on '자세히 보기' (no dragging) ---------- */
+  const pScroll = $("#p-scroll"), pcard = $("#pcard"), rootEl = document.documentElement;
+  let pOpen = false, pHist = false, vvKey = "";
+  /* visible height and the part of the layout viewport a browser toolbar covers (Samsung Internet overlays its bottom bar);
+     whole CSS pixels, refreshed when the toolbars show or hide */
+  /* the space above the map screen (header, page padding) plus an 8px gap under it, measured, in whole pixels */
+  function hdrSync() {
+    const mc = $(".mapcard");
+    if (!phoneMQ.matches || !mc) return;
+    rootEl.style.setProperty("--hdr", `${Math.ceil(mc.getBoundingClientRect().top + (window.scrollY || 0)) + 8}px`);
   }
-  function setSheet(s) {
-    sheet = s;
-    if (phoneMQ.matches) sheetSizes();
-    panel.setAttribute("data-sheet", s);
-    rootEl.classList.toggle("sheet-open", phoneMQ.matches && s !== "closed");
-    rootEl.classList.toggle("sheet-full", phoneMQ.matches && s === "full");
-    grip.setAttribute("aria-expanded", String(s === "full"));
-    grip.setAttribute("aria-label", s === "full" ? "학교 정보 줄이기" : "학교 정보 크게 보기");
+  function vvSync() {
+    if (!phoneMQ.matches) return;
+    hdrSync();
+    const vv = window.visualViewport, z = !!vv && Math.abs(vv.scale - 1) < 0.01;
+    const h = Math.round(z ? vv.height : innerHeight), gap = z ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0;
+    const key = `${h}/${gap}`;
+    if (key !== vvKey) {
+      vvKey = key;
+      rootEl.style.setProperty("--vvh", `${h}px`);
+      rootEl.style.setProperty("--vv-gap", `${gap}px`);
+      rootEl.classList.add("vv");
+    }
+    cardSize();
   }
-  function closeSheet() {
-    setSheet("closed");
+  function cardSize() { if (!pcard.hidden) rootEl.style.setProperty("--card-h", `${Math.ceil(pcard.getBoundingClientRect().height)}px`); }
+  function showCard(l) {
+    pcard.innerHTML = cardSummary(l);
+    pcard.hidden = false;
+    rootEl.classList.add("card-open");
+    showTag(l.id);
+    cardSize();
+    layout();
+  }
+  function closeCard() {
+    pcard.hidden = true;
+    rootEl.classList.remove("card-open");
+    layout();
     const b = current && picker.querySelector(`.pick[data-id="${current}"]`);
     if (b) b.focus({ preventScroll: true });
   }
-  /* keep the chosen school above the sheet: pan the map up when its dot would sit under the peek sheet */
+  const BEHIND = [".top", ".mapcard", ".compare", ".foot", "#pcard"];
+  const setBehind = (on) => BEHIND.forEach((s) => { const el = $(s); if (el) el.inert = on; });
+  const FADE_IN = [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], FADE_OUT = FADE_IN.slice().reverse();
+  function openPanel() {
+    if (!phoneMQ.matches || !current || pOpen) return;
+    pOpen = true;
+    $("#pbar-name").textContent = byId[current].u;
+    rootEl.classList.add("pfull");
+    setBehind(true);
+    pScroll.scrollTop = 0;
+    if (!reduceMQ.matches && typeof panel.animate === "function") {
+      const an = panel.animate(FADE_IN, { duration: 180, easing: "ease-out" });
+      an.onfinish = () => an.cancel();
+      setTimeout(() => an.cancel(), 400);   // removed even if the animation never got to run
+    }
+    try { history.pushState({ clmPanel: 1 }, ""); pHist = true; } catch (e) { pHist = false; }
+    $("#p-back").focus({ preventScroll: true });
+    $("#live").textContent = `${byId[current].u} 자세한 정보를 열었습니다`;
+  }
+  function closePanel() {
+    if (!pOpen) return;
+    pOpen = false;
+    let shut = false;
+    const done = () => {
+      if (shut) return;
+      shut = true;
+      rootEl.classList.remove("pfull");
+      setBehind(false);
+      const b = document.getElementById("pc-more");
+      if (b && !pcard.hidden) b.focus({ preventScroll: true });
+    };
+    if (reduceMQ.matches || typeof panel.animate !== "function") { done(); return; }
+    const an = panel.animate(FADE_OUT, { duration: 140, easing: "ease-in", fill: "forwards" });
+    an.onfinish = () => { done(); an.cancel(); };
+    setTimeout(() => { done(); an.cancel(); }, 400);
+  }
+  /* ← 지도로, Esc and the browser's Back all return to the map with the card still shown */
+  function backToMap() { if (pHist) history.back(); else closePanel(); }
+  addEventListener("popstate", () => {
+    if (!pOpen) return;
+    pHist = false;
+    if (sv.open) { closeStory(); try { history.pushState({ clmPanel: 1 }, ""); pHist = true; } catch (e) { /* Back then closes the panel */ } return; }
+    closePanel();
+  });
+  $("#p-back").addEventListener("click", backToMap);
+  pcard.addEventListener("click", (e) => {
+    if (e.target.closest("#pc-x")) closeCard();
+    else if (e.target.closest("#pc-more")) openPanel();
+    else if (e.target.closest("#pc-story") && current) openStory(current, "card");
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !phoneMQ.matches || sv.open || tipHit) return;
+    if (pOpen) { e.preventDefault(); backToMap(); }
+    else if (!pcard.hidden) { e.preventDefault(); closeCard(); }
+  });
+  /* keep the chosen school inside the (now shorter) map, with room for its label */
   function reveal(l) {
     const rc = svg.getBoundingClientRect();
-    if (!rc.height) return;
-    const offY = (rc.height - vb.h * k) / 2, y = rc.top + offY + (l.my - vb.y) * k, limit = innerHeight * 0.55 - 56;
-    if (y <= limit) return;
-    const t = Object.assign({}, vb, { y: vb.y + (y - Math.max(rc.top + 60, limit * 0.55)) / k });
-    setView(t, 360);
+    if (!rc.height || l.mx === undefined) return;
+    const offX = (rc.width - vb.w * k) / 2, offY = (rc.height - vb.h * k) / 2;
+    const x = rc.left + offX + (l.mx - vb.x) * k, y = rc.top + offY + (l.my - vb.y) * k;
+    const top = rc.top + 34, bot = rc.bottom - 30, left = rc.left + 30, right = rc.right - 30;
+    if (y >= top && y <= bot && x >= left && x <= right) return;
+    const ty = bot > top ? Math.round((top + bot) / 2) : top, tx = x < left || x > right ? Math.round((rc.left + rc.right) / 2) : x;
+    setView(Object.assign({}, vb, { x: vb.x + (x - tx) / k, y: vb.y + (y - ty) / k }), 360);
   }
-  let drag = null;
-  sheetBar.addEventListener("pointerdown", (e) => {
-    if (!phoneMQ.matches || e.target.closest("#sheet-x")) return;
-    drag = { y: e.clientY, dy: 0, h: Math.round(panel.getBoundingClientRect().height) };
-    panel.classList.add("dragging");
-    try { sheetBar.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
-  });
-  sheetBar.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    drag.dy = Math.round(e.clientY - drag.y);
-    panel.style.height = `${Math.max(0, Math.min(Math.round(innerHeight * 0.92), drag.h - drag.dy))}px`;
-  });
-  const endDrag = () => {
-    if (!drag) return;
-    const dy = drag.dy;
-    drag = null;
-    panel.classList.remove("dragging");
-    panel.style.height = "";
-    grip.dataset.skip = "1";   // the click that follows this pointer gesture is handled here
-    if (Math.abs(dy) < 8) setSheet(sheet === "full" ? "peek" : "full");
-    else if (dy < -40) setSheet("full");
-    else if (dy > 40) { if (sheet === "full") setSheet("peek"); else closeSheet(); }
-  };
-  sheetBar.addEventListener("pointerup", endDrag);
-  sheetBar.addEventListener("pointercancel", endDrag);
-  grip.addEventListener("click", () => {   // keyboard (and pointers without a drag): peek <-> full
-    if (grip.dataset.skip) { delete grip.dataset.skip; return; }
-    setSheet(sheet === "full" ? "peek" : "full");
-  });
-  $("#sheet-x").addEventListener("click", closeSheet);
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && phoneMQ.matches && sheet !== "closed" && !sv.open && !tipHit) { e.preventDefault(); closeSheet(); }
-  });
   /* phones: header height for the map screen, and a first view where the eastern cluster is readable */
   function phoneFit() {
-    const hdr = $(".top"), rc = svg.getBoundingClientRect();
-    rootEl.style.setProperty("--hdr", `${Math.ceil(hdr.getBoundingClientRect().height + 26)}px`);
+    hdrSync();
+    const rc = svg.getBoundingClientRect();
     if (!rc.width || !rc.height) return null;
     const east = locs.filter((l) => l.ll[1] > -100), xs = east.map((l) => l.px), ys = east.map((l) => l.py);
     let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -2197,7 +2292,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
       svScroll.innerHTML = "";
       sv = { open: false, busy: false, id: null, from: null, prevVB: null, io: null };
       setView(back, 650);
-      const tgt = from === "head" ? $("#p-story") : l.el;
+      const tgt = from === "head" ? $("#p-story") : from === "card" ? $("#pc-story") : l.el;
       if (tgt && tgt.focus) tgt.focus();
       $("#live").textContent = `${l.u} 이야기를 닫았습니다`;
     };
@@ -2250,21 +2345,26 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
 
   renderRows();
   recolor();
+  vvSync();
   if (!phoneMQ.matches) select(locs[0].id, "init");
   else {
-    setSheet("closed");
     const f = phoneFit();
     if (f) { jumpView(f); bEast.setAttribute("aria-pressed", "true"); bAll.setAttribute("aria-pressed", "false"); }
   }
-  if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (phoneMQ.matches) sheetSizes(); });
+  if (window.visualViewport) { visualViewport.addEventListener("resize", vvSync); visualViewport.addEventListener("scroll", vvSync); }
+  addEventListener("resize", vvSync);
   const onPhoneChange = () => {
-    if (phoneMQ.matches) { setSheet(current ? "peek" : "closed"); phoneFit(); }
-    else { rootEl.classList.remove("sheet-open", "sheet-full"); if (!current) select(locs[0].id, "init"); }
+    if (phoneMQ.matches) { vvSync(); if (current) showCard(byId[current]); phoneFit(); }
+    else {
+      if (pOpen) { pOpen = false; rootEl.classList.remove("pfull"); setBehind(false); }
+      pcard.hidden = true; rootEl.classList.remove("card-open");
+      if (!current) select(locs[0].id, "init");
+    }
     renderRows();
     layout();
   };
   if (phoneMQ.addEventListener) phoneMQ.addEventListener("change", onPhoneChange);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layout());
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { vvSync(); layout(); });
   if ("ResizeObserver" in window) new ResizeObserver(() => layout()).observe(svg);
   else addEventListener("resize", layout);
 
@@ -2290,7 +2390,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     globalThis.__CLM_CHECK__({ D, locs, TABS, renderTab, renderHead, rowHTML, legendHTML, setMetric, valueText, colorOf, M, P, W, H, FULL, EAST, FOOT,
       COLS, lowOf, binOf, isEst, isNeg, sortBy, sortedCampuses, setTheme, getTheme: () => theme, setWx, wxBins, wxLegend, WXM,
       renderStory, sketchSVG, seasonStrip, openStory, closeStory, chart, monthTip, tipShow, tipHide, getTip: () => tipHit, isStoryOpen: () => sv.open, storyBox, jumpView, getVB: () => Object.assign({}, vb),
-      cmDecode, campusHTML, tCampus, cmInts, CM_CAT, setSheet, getSheet: () => sheet, closeSheet, phoneFit, cardHTML, select, setTab: (t) => setTab(t, false) });
+      cmDecode, campusHTML, tCampus, cmInts, CM_CAT, openPanel, closePanel, backToMap, closeCard, isPanelOpen: () => pOpen, isCardOpen: () => !pcard.hidden, phoneFit, cardHTML, select, setTab: (t) => setTab(t, false) });
   }
 })();
 </script>
