@@ -163,23 +163,30 @@ h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; line-height: 
 #map .ctry { fill: var(--faint); font: 500 11px var(--font-ui); letter-spacing: 0.3em; text-rendering: geometricPrecision; }
 #map .lead { fill: none; stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
 #map .truept { fill: var(--muted); }
-.mk { cursor: pointer; outline: none; }
-.mk .hit { fill: none; stroke: none; pointer-events: all; }   /* invisible tap area: no paint, no opacity */
-.mk circle { shape-rendering: geometricPrecision; }
-.mk .dot { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
-.mk .negm { fill: none; stroke: var(--glyph); stroke-width: 2.25; stroke-linecap: round; visibility: hidden; pointer-events: none; }
-.mk.is-neg .negm { visibility: visible; }
+/* School markers and labels are HTML over the map (aligned to the SVG, placed in whole pixels with left/top, no transforms):
+   browsers with a forced dark mode recolor inline-SVG text and fills, but leave these like the other HTML controls */
+.map-wrap { position: relative; }
+.mk-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.mk { position: absolute; display: grid; place-items: center; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; pointer-events: auto; outline: none; -webkit-tap-highlight-color: transparent; }
+.mk.on { z-index: 1; }
 .mk.off { display: none; }
-.mk .est { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 2.6 2; visibility: hidden; }
-.mk.is-est .est { visibility: visible; }
-.mk .ring { fill: none; stroke: none; stroke-width: 2; }
-.mk:hover .dot { stroke: var(--ink); stroke-width: 2.5; }
-.mk.on .ring { stroke: var(--sel); }
-.mk:focus-visible .ring { stroke: var(--focus); stroke-width: 2.5; stroke-dasharray: 3 2; }
-/* labels: the halo is the map's land color (opaque theme token), so it separates text from lines without a pale glow */
-.mk .nm { font: 500 11px var(--font-ui); fill: var(--ink); stroke: var(--land); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; pointer-events: none; text-rendering: geometricPrecision; }
-.mk.on .nm { font-weight: 700; }
-#tag text { font: 600 12.5px var(--font-ui); fill: var(--ink); stroke: var(--land); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; text-rendering: geometricPrecision; }
+.mk-dot, .mk-est, .mk-ring { grid-area: 1 / 1; box-sizing: border-box; border-radius: 50%; }
+.mk-dot { position: relative; width: var(--d, 18px); height: var(--d, 18px); background: var(--surface); border: 1.5px solid var(--ink); }
+.mk:hover .mk-dot { border-width: 2.5px; }
+.mk-neg { display: none; position: absolute; left: 22%; right: 22%; top: 50%; height: 2px; margin-top: -1px; background: var(--glyph); border-radius: 1px; }
+.mk.is-neg .mk-neg { display: block; }
+.mk-est { width: var(--e, 24px); height: var(--e, 24px); border: 1.5px dashed var(--ink); visibility: hidden; }
+.mk.is-est .mk-est { visibility: visible; }
+.mk-ring { width: var(--g, 30px); height: var(--g, 30px); border: 2px solid transparent; }
+.mk.on .mk-ring { border-color: var(--sel); }
+.mk:focus-visible .mk-ring { border: 2.5px dashed var(--focus); }
+/* labels: plain HTML text on an opaque pill of the map's land color (no stroke halo) */
+.mk-nm { position: absolute; display: block; white-space: nowrap; pointer-events: none; }
+.mk-nm.mid { width: 0; display: flex; justify-content: center; }
+.mk-nm > span { display: block; font: 500 11px/14px var(--font-ui); color: var(--ink); background: var(--land); padding: 0 3px; border-radius: 3px; }
+.mk.on .mk-nm > span { font-weight: 700; }
+.mk-tag { position: absolute; z-index: 2; margin: 0; font: 600 12.5px/16px var(--font-ui); color: var(--ink); background: var(--land); padding: 0 4px; border-radius: 3px; white-space: nowrap; pointer-events: none; }
+.mk-tag[hidden] { display: none; }
 
 .picker { display: grid; gap: 7px; padding: 10px 12px 12px; border-top: 1px solid var(--line); }
 .pg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -493,8 +500,13 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
 .cm-dp, .cm-star { fill: var(--cm-dept); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .cm-ring { fill: none; stroke: var(--cm-dept); stroke-width: 2.5; vector-effect: non-scaling-stroke; pointer-events: none; }
 .cm-rl { fill: var(--muted); font-family: var(--font-ui); font-weight: 500; paint-order: stroke; stroke: var(--land); stroke-linejoin: round; pointer-events: none; }
-.cm-dl, .cm-tip { fill: var(--ink); font-family: var(--font-ui); font-weight: 600; paint-order: stroke; stroke: var(--land); stroke-linejoin: round; pointer-events: none; }
-.cm-tip { font-weight: 500; }
+/* department names and the tap popup: HTML over the campus map, opaque land-colored pills (no stroke halo) */
+.cm-ov { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.cm-dlh, .cm-tiph { position: absolute; white-space: nowrap; }
+.cm-dlh.mid, .cm-tiph.mid { width: 0; display: flex; justify-content: center; }
+.cm-dlh > span, .cm-tiph > span { display: block; font: 600 13px/18px var(--font-ui); color: var(--ink); background: var(--land); padding: 0 4px; border-radius: 3px; }
+.cm-tiph > span { font-weight: 500; font-size: 12px; line-height: 16px; }
+.cm-tiph[hidden] { display: none; }
 .cm-rim { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
 .cm-ctl { position: absolute; top: 6px; right: 6px; display: grid; gap: 4px; }
 .cm-ctl button { width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font: 600 1.0625rem/1 var(--font-ui); cursor: pointer; }
@@ -645,7 +657,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
         </div>
       </div>
       <div class="mlegend" id="mlegend"></div>
-      <div class="map-wrap"><svg id="map" role="group" aria-label="대학원 위치 지도"></svg><p class="map-cr"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p></div>
+      <div class="map-wrap"><svg id="map" role="img" aria-label="대학원 위치 지도"></svg><div class="mk-layer" id="mk-layer" role="group" aria-label="학교 위치"></div><p class="mk-tag" id="mk-tag" aria-hidden="true" hidden></p><p class="map-cr"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p></div>
       <div class="picker" id="picker" role="group" aria-label="학교 목록"></div>
       <p class="srcline">마커나 목록에서 학교를 고르면 학교 정보가 바뀝니다. 마커는 학과 건물 위치입니다. 학과 좌표·차 시간·근처 마트 일부: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>(ODbL).</p>
     </section>
@@ -1045,7 +1057,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     `<path class="foreign" d="${foreignD}"/><path class="land" fill-rule="evenodd" d="${landD}"/>` +
     `<path class="inner" d="${innerD}"/><path class="outer" d="${outerD}"/>` +
     `<g id="ctry" aria-hidden="true"></g><g aria-hidden="true"><path class="lead" id="leads"/><path class="truept" id="truepts"/></g>` +
-    `<g id="marks"></g><g id="tag" aria-hidden="true"></g>`;
+    "";
   const CTRY = [["캐나다", -100.5, 50.5], ["멕시코", -104.5, 27.8]].map(([t, lon, lat]) => {
     const [x, y] = P(lon, lat);
     const el = document.createElementNS(NS, "text");
@@ -1060,29 +1072,23 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   const S = D.seoul;
   const locs = D.campuses.map((c) => { const [px, py] = P(c.ll[1], c.ll[0]); return Object.assign(c, { px, py }); });
   const byId = Object.fromEntries(locs.map((l) => [l.id, l]));
-  const marks = $("#marks");
+  const mkLayer = $("#mk-layer"), mkTag = $("#mk-tag");
   let current = null, tagId = null, vb = Object.assign({}, FULL), k = 1;
 
+  /* markers: HTML buttons (dot, estimate ring, selection ring, deficit glyph, label) placed over the SVG by layout() */
+  mkLayer.innerHTML = locs.map((l) => `<button type="button" class="mk" id="mk-${l.id}" aria-pressed="false">` +
+    `<span class="mk-ring"></span><span class="mk-est"></span><span class="mk-dot" id="mkd-${l.id}"><span class="mk-neg"></span></span>` +
+    `<span class="mk-nm" id="mkn-${l.id}"><span>${esc(l.ab || l.u)}</span></span></button>`).join("");
   locs.forEach((l) => {
-    const g = document.createElementNS(NS, "g");
-    g.setAttribute("class", "mk");
-    g.setAttribute("tabindex", "0");
-    g.setAttribute("role", "button");
-    g.setAttribute("aria-pressed", "false");
-    g.innerHTML = `<title></title><circle class="hit"/><circle class="ring"/><circle class="est"/><circle class="dot"/><path class="negm"/><text class="nm">${esc(l.ab || l.u)}</text>`;
-    g.addEventListener("click", () => select(l.id, "map"));
-    g.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(l.id, "map"); }
-    });
-    g.addEventListener("pointerenter", () => showTag(l.id));
-    g.addEventListener("pointerleave", () => showTag(current));
-    g.addEventListener("focus", () => showTag(l.id));
-    g.addEventListener("blur", () => showTag(current));
-    marks.appendChild(g);
-    l.el = g;
-    l.nm = g.querySelector(".nm");
-    l.dot = g.querySelector(".dot");
-    l.ttl = g.querySelector("title");
+    const b = document.getElementById(`mk-${l.id}`);
+    b.addEventListener("click", () => select(l.id, "map"));
+    b.addEventListener("pointerenter", () => showTag(l.id));
+    b.addEventListener("pointerleave", () => showTag(current));
+    b.addEventListener("focus", () => showTag(l.id));
+    b.addEventListener("blur", () => showTag(current));
+    l.el = b;
+    l.nm = document.getElementById(`mkn-${l.id}`);
+    l.dot = document.getElementById(`mkd-${l.id}`);
   });
 
   /* Keep markers a constant on-screen size and push overlapping ones apart (leader line to the true spot) */
@@ -1106,6 +1112,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     const rc = svg.getBoundingClientRect(), w = rc.width;
     if (!w) return;
     k = phoneMQ.matches && rc.height ? Math.min(w / vb.w, rc.height / vb.h) : w / vb.w;   // phones: the map fills a taller box
+    const offX = (w - vb.w * k) / 2, offY = rc.height ? (rc.height - vb.h * k) / 2 : 0;   // the SVG centers its content (meet)
     const coarse = coarseMQ.matches;
     const r = coarse ? 9 : 8, hit = phoneMQ.matches ? 22 : coarse ? 14 : 12, minD = 2 * r + (coarse ? 8 : 6);   // phones: 44 px hit areas
     const nodes = locs.map((l) => ({ x0: (l.px - vb.x) * k, y0: (l.py - vb.y) * k }));
@@ -1116,13 +1123,14 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
       const n = nodes[i];
       l.mx = vb.x + n.x / k;
       l.my = vb.y + n.y / k;
-      l.el.setAttribute("transform", `translate(${l.mx.toFixed(2)} ${l.my.toFixed(2)}) scale(${(1 / k).toFixed(4)})`);
-      const on = l.id === current, rr = on ? r + 1.5 : r;
-      l.el.querySelector(".hit").setAttribute("r", hit);
-      l.dot.setAttribute("r", rr);
-      l.el.querySelector(".negm").setAttribute("d", `M${(-rr * 0.55).toFixed(2)},0H${(rr * 0.55).toFixed(2)}`);
-      l.el.querySelector(".est").setAttribute("r", rr + 3);
-      l.el.querySelector(".ring").setAttribute("r", r + (on ? 8.5 : 5.5));
+      const on = l.id === current, rr = on ? r + 1 : r;
+      l.sx = Math.round(offX + n.x); l.sy = Math.round(offY + n.y);   // whole pixels in the marker layer
+      const st = l.el.style;
+      st.left = `${l.sx - hit}px`; st.top = `${l.sy - hit}px`; st.width = `${2 * hit}px`; st.height = `${2 * hit}px`;
+      st.setProperty("--d", `${2 * rr + 2}px`);
+      st.setProperty("--e", `${2 * (rr + 3) + 2}px`);
+      st.setProperty("--g", `${2 * Math.round(r + (on ? 8.5 : 5.5)) + 2}px`);
+      l.hit = hit;
       if (Math.hypot(n.x - n.x0, n.y - n.y0) > 2.5) {
         lead += `M${l.px.toFixed(2)},${l.py.toFixed(2)}L${l.mx.toFixed(2)},${l.my.toFixed(2)}`;
         pts += `M${(l.px - tr).toFixed(2)},${l.py.toFixed(2)}a${tr.toFixed(3)},${tr.toFixed(3)} 0 1 0 ${(2 * tr).toFixed(3)},0a${tr.toFixed(3)},${tr.toFixed(3)} 0 1 0 ${(-2 * tr).toFixed(3)},0`;
@@ -1135,10 +1143,9 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     const rank = (l) => (l.id === current ? 0 : 1);
     locs.map((l, i) => i).sort((a, b) => rank(locs[a]) - rank(locs[b])).forEach((i) => {
       const l = locs[i], n = nodes[i], t = l.nm, gap = r + (l.id === current ? 12 : 7);
-      t.removeAttribute("visibility");
-      let w = 0;
-      try { w = t.getComputedTextLength(); } catch (e) { w = 0; }
-      if (!w) w = String(l.ab || l.u).length * 7;
+      t.style.visibility = "";
+      let w = t.firstElementChild ? t.firstElementChild.offsetWidth : 0;
+      if (!w) w = String(l.ab || l.u).length * 6.6 + 6;
       const opts = [
         [gap, 4, "start", n.x + gap, n.y - LH / 2 - 1, n.x + gap + w, n.y + LH / 2],
         [-gap, 4, "end", n.x - gap - w, n.y - LH / 2 - 1, n.x - gap, n.y + LH / 2],
@@ -1154,9 +1161,16 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
         break;
       }
       if (pk) {
-        t.setAttribute("x", pk[0][0]); t.setAttribute("y", pk[0][1]); t.setAttribute("text-anchor", pk[0][2]);
+        const h = l.hit, o = pk[0], ts = t.style;   // label box in the button's own pixels (button centre = h, h)
+        ts.left = ts.right = ts.top = ts.bottom = "";
+        t.classList.toggle("mid", o[2] === "middle");
+        if (o[2] === "start") { ts.left = `${h + gap}px`; ts.top = `${h - 7}px`; }
+        else if (o[2] === "end") { ts.right = `${h + gap}px`; ts.top = `${h - 7}px`; }
+        else if (o[1] < 0) { ts.left = `${h}px`; ts.bottom = `${h + gap - 2}px`; }
+        else { ts.left = `${h}px`; ts.top = `${h + gap - 2}px`; }
+        t.setAttribute("data-anchor", o[2] === "middle" ? (o[1] < 0 ? "above" : "below") : o[2]);
         taken.push(pk[1]); l.lbl = true;
-      } else { t.setAttribute("visibility", "hidden"); l.lbl = false; }
+      } else { t.style.visibility = "hidden"; t.setAttribute("data-anchor", "none"); l.lbl = false; }
     });
     $("#leads").setAttribute("d", lead);
     $("#truepts").setAttribute("d", pts);
@@ -1165,13 +1179,12 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   }
   function showTag(id) {
     tagId = id;
-    const tag = $("#tag");
-    if (!id || !byId[id].mx) { tag.innerHTML = ""; return; }
-    const l = byId[id];
-    const t = `${l.u} · ${valueText(l)}`;
-    const sx = (l.mx - vb.x) * k, right = sx < vb.w * k - 190;
-    tag.setAttribute("transform", `translate(${l.mx.toFixed(2)} ${l.my.toFixed(2)}) scale(${(1 / k).toFixed(4)})`);
-    tag.innerHTML = `<text x="${right ? 14 : -14}" y="${l.lbl ? -14 : 4.5}" text-anchor="${right ? "start" : "end"}">${esc(t)}</text>`;
+    if (!id || byId[id].sx === undefined) { mkTag.hidden = true; mkTag.textContent = ""; return; }
+    const l = byId[id], W0 = Math.round(svg.getBoundingClientRect().width), right = l.sx < W0 - 190, ts = mkTag.style;
+    mkTag.textContent = `${l.u} · ${valueText(l)}`;
+    mkTag.hidden = false;
+    ts.top = `${l.sy + (l.lbl ? -14 : 4) - 12}px`;
+    if (right) { ts.left = `${l.sx + 14}px`; ts.right = ""; } else { ts.right = `${W0 - (l.sx - 14)}px`; ts.left = ""; }
   }
 
   /* Region zoom keeps the frame's aspect ratio so the map height never jumps */
@@ -1229,10 +1242,10 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   function recolor() {
     locs.forEach((c) => {
       const v = valueText(c);
-      c.dot.style.fill = colorOf(c);
+      c.dot.style.background = colorOf(c);
       c.el.classList.toggle("is-est", isEst(c));
       c.el.classList.toggle("is-neg", isNeg(c));
-      c.ttl.textContent = `${c.u} · ${v}`;
+      c.el.title = `${c.u} · ${v}`;
       c.el.setAttribute("aria-label", `${c.u}, ${c.city}, ${M[metric].wx ? "" : M[metric].label + " "}${v}`);
     });
     picker.querySelectorAll(".pick").forEach((b) => {
@@ -1560,6 +1573,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   function campusHTML(c, d, pxW = 358) {
     const u = CM_FULL / pxW, fs = (px) => `data-fs="${px}" font-size="${(px * u).toFixed(2)}" stroke-width="${(px * 0.32 * u).toFixed(2)}"`;
     // rings come oriented for the default nonzero fill rule (outer counter-clockwise, holes clockwise)
+    let ov = "";   // HTML labels over the map (department names, tap popup): forced dark modes recolor inline-SVG text
     let g = `<rect class="cm-land" x="${-CM_HALF}" y="${-CM_HALF}" width="${CM_FULL}" height="${CM_FULL}"/>` +
       `<path class="cm-wa" d="${cmDP(d.wp)}"/><path class="cm-wl" d="${cmDL(d.wl)}"/><path class="cm-pk" d="${cmDP(d.pk)}"/>` +
       `<path class="cm-rd cm-r2" d="${cmDL(d.rd[2])}"/><path class="cm-rd cm-r1" d="${cmDL(d.rd[1])}"/><path class="cm-rd cm-r0" d="${cmDL(d.rd[0])}"/>` +
@@ -1576,10 +1590,12 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
         const k = 9 * u, st = [...Array(10)].map((_, j) => { const a = (Math.PI / 5) * j - Math.PI / 2, r1 = j % 2 ? k * 0.45 : k; return `${(x + r1 * Math.cos(a)).toFixed(1)} ${(-y + r1 * Math.sin(a)).toFixed(1)}`; });
         g += `<path class="cm-star" d="M${st.join("L")}Z"/>`;
       }
-      g += `<circle class="cm-ring" cx="${x.toFixed(1)}" cy="${(-y).toFixed(1)}" r="${rr.toFixed(1)}" data-rm="${rm.toFixed(1)}"/>` +
-        `<text class="cm-dl" x="${x.toFixed(1)}" y="${(-y - rr - 4 * u).toFixed(1)}" data-cy="${(-y).toFixed(1)}" data-rm="${rm.toFixed(1)}" text-anchor="middle" ${fs(13)}>${esc(D.cmName[b.pid] || "학과")}</text>`;
+      g += `<circle class="cm-ring" cx="${x.toFixed(1)}" cy="${(-y).toFixed(1)}" r="${rr.toFixed(1)}" data-rm="${rm.toFixed(1)}"/>`;
+      const sx = Math.round((x + CM_HALF) / u), sy = Math.round((-y + CM_HALF) / u);
+      ov += `<span class="cm-dlh mid" data-mx="${x.toFixed(1)}" data-my="${(-y).toFixed(1)}" data-rm="${rm.toFixed(1)}" style="left:${sx}px;top:${Math.round(sy - rr / u - 22)}px">` +
+        `<span>${esc(D.cmName[b.pid] || "학과")}</span></span>`;
     });
-    g += `<text class="cm-tip" ${fs(12)} text-anchor="middle" visibility="hidden"></text>`;
+    ov += `<span class="cm-tiph mid" hidden><span></span></span>`;
     const sc = cmScale(u), nf = (v) => v.toLocaleString("en-US");
     const foot = d.dp.filter((b) => b.f).length;   // departments without a footprint are a star at their point
     const legend = (foot ? `<li><span class="cs dp"></span>학과 건물 <b>${foot}</b></li>` : "") +
@@ -1588,7 +1604,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     return `<div class="cmbox"><svg class="cmap" viewBox="${-CM_HALF} ${-CM_HALF} ${CM_FULL} ${CM_FULL}" role="img" tabindex="0" ` +
       `aria-label="${esc(c.u)} 학과 건물 주변 반경 1.5 km 건물 지도. 확대는 + 와 − 키, 이동은 화살표 키">` +
       `<defs><clipPath id="cmc-${c.id}"><circle r="${CM_R}"/></clipPath></defs><g clip-path="url(#cmc-${c.id})">${g}</g><circle class="cm-rim" r="${CM_R}"/></svg>` +
-      `<div class="cm-ctl"><button type="button" data-z="in" aria-label="확대">+</button><button type="button" data-z="out" aria-label="축소">−</button>` +
+      `<div class="cm-ov" aria-hidden="true">${ov}</div><div class="cm-ctl"><button type="button" data-z="in" aria-label="확대">+</button><button type="button" data-z="out" aria-label="축소">−</button>` +
       `<button type="button" data-z="reset" aria-label="처음 크기로">↺</button></div>` +
       `<span class="cm-north" aria-hidden="true"><svg viewBox="0 0 14 18"><path d="M7 0 L13 14 L7 10.5 L1 14 Z"/></svg>북</span></div>` +
       `<p class="cm-scale"><span class="bar" style="width:${sc.px.toFixed(1)}px"></span><span class="sl">${sc.label}</span></p>` +
@@ -1620,7 +1636,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     }).catch(() => { const h = host(); if (h) h.innerHTML = `<p class="quiet">캠퍼스 지도는 웹 주소로 열었을 때 보입니다</p>`; });
   }
   function cmWire(h) {
-    const svg = h.querySelector(".cmap"), tip = svg.querySelector(".cm-tip"), bar = h.querySelector(".cm-scale .bar"), sl = h.querySelector(".cm-scale .sl");
+    const svg = h.querySelector(".cmap"), ovl = h.querySelector(".cm-ov"), tip = ovl.querySelector(".cm-tiph"), bar = h.querySelector(".cm-scale .bar"), sl = h.querySelector(".cm-scale .sl");
     const vb = { x: -CM_HALF, y: -CM_HALF, w: CM_FULL };
     const rect = () => svg.getBoundingClientRect();
     function apply() {
@@ -1634,7 +1650,11 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
         t.setAttribute("stroke-width", (t.dataset.fs * 0.32 * u).toFixed(2));
       });
       svg.querySelectorAll(".cm-ring").forEach((r) => r.setAttribute("r", cmRing(+r.dataset.rm, u).toFixed(1)));
-      svg.querySelectorAll(".cm-dl").forEach((t) => t.setAttribute("y", (+t.dataset.cy - cmRing(+t.dataset.rm, u) - 4 * u).toFixed(1)));
+      ovl.querySelectorAll(".cm-dlh").forEach((t) => {   // screen pixels from the current view
+        t.style.left = `${Math.round((t.dataset.mx - vb.x) / u)}px`;
+        t.style.top = `${Math.round((t.dataset.my - vb.y) / u - cmRing(+t.dataset.rm, u) / u - 22)}px`;
+      });
+      if (tip.dataset.mx) placeTip(u);
       svg.classList.toggle("zoomed", vb.w < CM_FULL - 1);
       const sc = cmScale(u);
       bar.style.width = sc.px.toFixed(1) + "px";
@@ -1649,13 +1669,17 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
       apply();
     }
     const centre = () => [vb.x + vb.w / 2, vb.y + vb.w / 2];
-    const hideTip = () => tip.setAttribute("visibility", "hidden");
+    const hideTip = () => { tip.hidden = true; delete tip.dataset.mx; };
+    function placeTip(u) {
+      tip.style.left = `${Math.round((tip.dataset.mx - vb.x) / u)}px`;
+      tip.style.top = `${Math.round((tip.dataset.my - vb.y) / u) - 24}px`;
+    }
     function showTip(name, mx, my) {
-      tip.textContent = name;
-      tip.setAttribute("x", mx.toFixed(1));
-      tip.setAttribute("y", my.toFixed(1));
-      tip.setAttribute("dy", "-0.9em");
-      tip.setAttribute("visibility", "visible");
+      tip.firstElementChild.textContent = name;
+      tip.dataset.mx = mx.toFixed(1);
+      tip.dataset.my = my.toFixed(1);
+      tip.hidden = false;
+      placeTip(vb.w / (rect().width || 358));
     }
     h.querySelector(".cm-ctl").addEventListener("click", (e) => {
       const b = e.target.closest("[data-z]");
