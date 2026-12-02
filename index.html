@@ -547,15 +547,16 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   .picker { display: block; padding: 6px 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--surface); }
   .picker .pg { flex-wrap: nowrap; gap: 6px; padding: 0 10px; width: max-content; }
   .pick { min-height: 36px; font-size: 0.75rem; white-space: nowrap; }
-  html.sheet-open .picker { position: fixed; left: 0; right: 0; bottom: 45vh; bottom: 45dvh; z-index: 31; border-top: 1px solid var(--line); box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08); }
+  html.sheet-open .picker { position: fixed; left: 0; right: 0; bottom: var(--sheet-h, 45vh); z-index: 31; border-top: 1px solid var(--line); }
   html.sheet-full .picker { visibility: hidden; }
   html.sheet-full, html.sheet-full body { overflow: hidden; }
-  /* bottom sheet: closed (off screen), peek (lower 45%), full (92%) */
-  .panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: 92vh; height: 92dvh; padding: 0; display: flex; flex-direction: column;
-    border-radius: 14px 14px 0 0; border-bottom: 0; box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.22); transform: translateY(100%); visibility: hidden;
-    transition: transform 0.28s ease, visibility 0s linear 0.28s; }
-  .panel[data-sheet="peek"] { transform: translateY(calc(100% - 45vh)); transform: translateY(calc(100% - 45dvh)); visibility: visible; transition: transform 0.28s ease; }
-  .panel[data-sheet="full"] { transform: none; visibility: visible; transition: transform 0.28s ease; }
+  /* bottom sheet: closed, peek (lower 45%), full (92%). The height changes (in whole pixels set by the page script), never a
+     transform: mobile browsers resample a translated layer, which reads as blur */
+  .panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden;
+    border-radius: 14px 14px 0 0; border-bottom: 0; box-shadow: 0 -1px 0 var(--line), 0 -3px 10px rgba(0, 0, 0, 0.12); visibility: hidden;
+    transition: height 0.26s ease, visibility 0s linear 0.26s; }
+  .panel[data-sheet="peek"] { height: var(--sheet-h, 45vh); visibility: visible; transition: height 0.26s ease; }
+  .panel[data-sheet="full"] { height: var(--sheet-full, 92vh); visibility: visible; transition: height 0.26s ease; }
   .panel.dragging { transition: none; }
   .sheet-bar { display: flex; align-items: center; flex: none; padding: 4px 6px 0 6px; touch-action: none; }
   .sheet-grip { flex: 1; height: 32px; display: grid; place-items: center; background: none; border: 0; cursor: grab; }
@@ -1864,8 +1865,14 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   /* ---------- phones: bottom sheet (closed | peek | full) over the map ---------- */
   const sheetScroll = $("#sheet-scroll"), sheetBar = panel.querySelector(".sheet-bar"), grip = $("#sheet-grip"), rootEl = document.documentElement;
   let sheet = "closed";
+  function sheetSizes() {   // whole CSS pixels: the peek and full heights, and the strip above the peek sheet
+    const vh = Math.round(window.visualViewport ? visualViewport.height : innerHeight);
+    rootEl.style.setProperty("--sheet-h", `${Math.round(vh * 0.45)}px`);
+    rootEl.style.setProperty("--sheet-full", `${Math.round(vh * 0.92)}px`);
+  }
   function setSheet(s) {
     sheet = s;
+    if (phoneMQ.matches) sheetSizes();
     panel.setAttribute("data-sheet", s);
     rootEl.classList.toggle("sheet-open", phoneMQ.matches && s !== "closed");
     rootEl.classList.toggle("sheet-full", phoneMQ.matches && s === "full");
@@ -1881,7 +1888,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   function reveal(l) {
     const rc = svg.getBoundingClientRect();
     if (!rc.height) return;
-    const offY = (rc.height - vb.h * k) / 2, y = rc.top + offY + (l.my - vb.y) * k, limit = innerHeight * 0.55 - 70;
+    const offY = (rc.height - vb.h * k) / 2, y = rc.top + offY + (l.my - vb.y) * k, limit = innerHeight * 0.55 - 56;
     if (y <= limit) return;
     const t = Object.assign({}, vb, { y: vb.y + (y - Math.max(rc.top + 60, limit * 0.55)) / k });
     setView(t, 360);
@@ -1889,22 +1896,21 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   let drag = null;
   sheetBar.addEventListener("pointerdown", (e) => {
     if (!phoneMQ.matches || e.target.closest("#sheet-x")) return;
-    drag = { y: e.clientY, dy: 0, h: panel.getBoundingClientRect().height, used: false };
+    drag = { y: e.clientY, dy: 0, h: Math.round(panel.getBoundingClientRect().height) };
     panel.classList.add("dragging");
     try { sheetBar.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
   });
   sheetBar.addEventListener("pointermove", (e) => {
     if (!drag) return;
-    drag.dy = e.clientY - drag.y;
-    const base = sheet === "full" ? 0 : drag.h - innerHeight * 0.45;
-    panel.style.transform = `translateY(${Math.max(0, base + drag.dy).toFixed(1)}px)`;
+    drag.dy = Math.round(e.clientY - drag.y);
+    panel.style.height = `${Math.max(0, Math.min(Math.round(innerHeight * 0.92), drag.h - drag.dy))}px`;
   });
   const endDrag = () => {
     if (!drag) return;
     const dy = drag.dy;
     drag = null;
     panel.classList.remove("dragging");
-    panel.style.transform = "";
+    panel.style.height = "";
     grip.dataset.skip = "1";   // the click that follows this pointer gesture is handled here
     if (Math.abs(dy) < 8) setSheet(sheet === "full" ? "peek" : "full");
     else if (dy < -40) setSheet("full");
@@ -1989,9 +1995,9 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     if (st.w) {
       const dec = (f) => { const o = []; let la = 0, lo = 0; for (let i = 0; i < f.length; i += 2) { la += f[i]; lo += f[i + 1]; o.push(XY(la / 1e4, lo / 1e4)); } return o; };
       const dP = (ps, close) => ps.map((p, j) => (j ? "L" : "M") + p[0] + "," + p[1]).join("") + (close ? "Z" : "");
-      s += `<g clip-path="url(#${id}-c)"><g filter="url(#${id}-r)">` +
+      s += `<g clip-path="url(#${id}-c)">` +
         st.w.p.map((poly) => `<path class="wf" fill-rule="evenodd" d="${poly.map((ring) => dP(dec(ring), true)).join("")}"/>`).join("") +
-        (st.w.l.length ? `<path class="wl" d="${st.w.l.map((ln) => dP(dec(ln), false)).join("")}"/>` : "") + `</g></g>`;
+        (st.w.l.length ? `<g filter="url(#${id}-r)"><path class="wl" d="${st.w.l.map((ln) => dP(dec(ln), false)).join("")}"/></g>` : "") + `</g>`;
     }
     s += `<g filter="url(#${id}-r)">` + rings.map((r) => `<circle class="rg" cx="${cx}" cy="${cy}" r="${r1(r * sc)}"/>`).join("") + `</g>`;
     const boxes = [], hit = (b) => boxes.some((q) => b.x0 < q.x1 && q.x0 < b.x1 && b.y0 < q.y1 && q.y0 < b.y1);
@@ -2213,6 +2219,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     const f = phoneFit();
     if (f) { jumpView(f); bEast.setAttribute("aria-pressed", "true"); bAll.setAttribute("aria-pressed", "false"); }
   }
+  if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (phoneMQ.matches) sheetSizes(); });
   const onPhoneChange = () => {
     if (phoneMQ.matches) { setSheet(current ? "peek" : "closed"); phoneFit(); }
     else { rootEl.classList.remove("sheet-open", "sheet-full"); if (!current) select(locs[0].id, "init"); }
