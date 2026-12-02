@@ -9,7 +9,7 @@
 <script>
 /* Theme is the viewer's choice (default light), not the system or host setting; storage may be unavailable. The color scheme is
    set with it before the first paint, so browsers with a forced dark mode leave the page's own colors alone */
-(() => { let t = "light"; try { if (localStorage.getItem("campus-life-map:theme") === "dark") t = "dark"; } catch (e) {} document.documentElement.setAttribute("data-theme", t); document.documentElement.style.colorScheme = t; })();
+(() => { let t = "light"; try { if (localStorage.getItem("campus-life-map:theme") === "dark") t = "dark"; } catch (e) {} document.documentElement.setAttribute("data-theme", t); document.documentElement.style.colorScheme = t === "dark" ? "dark" : "light dark"; })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -101,8 +101,10 @@
   --scrim: rgba(0, 0, 0, 0.66);
   color-scheme: dark;
 }
-/* Each theme declares its color scheme, and every surface has explicit colors (forced dark modes key off missing ones) */
-:root[data-theme="light"] { color-scheme: light; }
+/* Each theme declares its color scheme, and every surface has explicit colors (forced dark modes key off missing ones).
+   The light theme says "light dark": Chromium's algorithmic darkening (Samsung Internet) only spares a root whose color-scheme
+   includes dark. The browser may then draw its own parts dark, so native controls and scrollbars get explicit light colors. */
+:root[data-theme="light"] { color-scheme: light dark; scrollbar-color: #C1C1C1 #F1F1F1; }
 :root[data-theme="dark"] { color-scheme: dark; }
 html { background: var(--bg); color: var(--ink); }
 body {
@@ -116,7 +118,9 @@ body {
   padding-block: 20px 40px;
 }
 .wrap { max-width: 1360px; margin: 0 auto; }
-button, select { font: inherit; color: inherit; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button, input, textarea { background-color: transparent; }
+select, option { background-color: var(--surface); color: var(--ink); }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -752,7 +756,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   const root = document.documentElement;
   let theme = "light";
   try { if (localStorage.getItem(THEME_KEY) === "dark") theme = "dark"; } catch (e) { theme = "light"; }
-  const applyTheme = () => { if (root.getAttribute("data-theme") !== theme) root.setAttribute("data-theme", theme); if (root.style) root.style.colorScheme = theme; };
+  const applyTheme = () => { if (root.getAttribute("data-theme") !== theme) root.setAttribute("data-theme", theme); if (root.style) root.style.colorScheme = theme === "dark" ? "dark" : "light dark"; };
   applyTheme();
   if (typeof MutationObserver === "function") new MutationObserver(applyTheme).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   const argmin = (a) => a.indexOf(Math.min(...a));
