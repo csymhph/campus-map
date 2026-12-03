@@ -555,7 +555,15 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
    the school panel full screen. No dragging. Wider screens are unchanged: the card, the panel's top bar, the map credit overlay,
    the comparison cards and the phone hint exist only for phones. */
 .pcard, .pbar, .map-cr, .cmp-cards, .hint-phone { display: none; }
-.pscroll:focus, .pcard:focus { outline: none; }
+.pscroll:focus, .pcard:focus, h1:focus { outline: none; }
+/* 맨 위로: bottom right, above the phone panel and card, below the story view; it fades (no movement) */
+.totop { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 45;
+  width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 22px;
+  background: var(--surface); color: var(--ink); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08), 0 6px 16px rgba(0, 0, 0, 0.14);
+  font: 600 1.25rem/1 var(--font-ui); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.18s ease, visibility 0s linear 0.18s; }
+.totop.on { opacity: 1; visibility: visible; transition: opacity 0.18s ease; }
+.totop:hover { border-color: var(--ink); }
+.totop:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 640px) {
   html { font-size: 19px; }   /* rem-based text: body 0.875rem = 16.6px, smallest notes 0.6875rem = 13px */
   body { font-size: 16px; padding-block: 10px 28px; }
@@ -596,6 +604,8 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     box-sizing: border-box; max-width: 100%; min-width: 0; padding: 10px 12px 12px 14px; background: var(--surface); color: var(--ink);
     border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08), 0 6px 18px rgba(0, 0, 0, 0.14); }
   .pcard[hidden] { display: none; }
+  html.vv .totop { bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--vv-gap, 0px)); }
+  html.totop-card .totop { bottom: calc(var(--card-h, 200px) + 24px + env(safe-area-inset-bottom, 0px) + var(--vv-gap, 0px)); }   /* above the card */
   .pc-top { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
   .pc-tt { flex: 1 1 auto; min-width: 0; }
   .pc-city { margin: 0; font-size: 0.6875rem; color: var(--muted); overflow-wrap: anywhere; }
@@ -664,7 +674,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
 <div class="wrap">
   <header class="top">
     <div class="top-row">
-      <h1>미국 대학원 캠퍼스 생활 지도</h1>
+      <h1 tabindex="-1">미국 대학원 캠퍼스 생활 지도</h1>
       <div class="seg theme" role="group" aria-label="화면 밝기">
         <button type="button" id="th-light" aria-pressed="true">라이트</button>
         <button type="button" id="th-dark" aria-pressed="false">다크</button>
@@ -720,6 +730,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     </aside>
   </div>
   <div class="pcard" id="pcard" role="region" aria-label="선택한 학교 요약" tabindex="-1" hidden></div>
+  <button type="button" class="totop" id="totop" aria-label="맨 위로"><span aria-hidden="true">↑</span></button>
 
   <section class="compare" aria-labelledby="cmp-h">
     <div class="sec-head">
@@ -2109,11 +2120,13 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     showTag(l.id);
     cardSize();
     layout();
+    topSync();
   }
   function closeCard() {
     pcard.hidden = true;
     rootEl.classList.remove("card-open");
     layout();
+    topSync();
     const b = current && picker.querySelector(`.pick[data-id="${current}"]`);
     if (b) b.focus({ preventScroll: true });
   }
@@ -2134,6 +2147,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     }
     try { history.pushState({ clmPanel: 1 }, ""); pHist = true; } catch (e) { pHist = false; }
     $("#p-back").focus({ preventScroll: true });
+    topSync();
     $("#live").textContent = `${byId[current].u} 자세한 정보를 열었습니다`;
   }
   function closePanel() {
@@ -2145,6 +2159,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
       shut = true;
       rootEl.classList.remove("pfull");
       setBehind(false);
+      topSync();
       const b = document.getElementById("pc-more");
       if (b && !pcard.hidden) b.focus({ preventScroll: true });
     };
@@ -2172,6 +2187,23 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     if (pOpen) { e.preventDefault(); backToMap(); }
     else if (!pcard.hidden) { e.preventDefault(); closeCard(); }
   });
+  /* 맨 위로: shows after about one screen of scrolling in whichever container scrolls (the phone panel when it is open,
+     otherwise the page); never on the bare phone map screen, which does not scroll */
+  const toTop = $("#totop");
+  const topScroller = () => (phoneMQ.matches && pOpen ? pScroll : null);   // null: the page
+  function topSync() {
+    const sc = topScroller(), y = sc ? sc.scrollTop : (window.scrollY || 0), h = sc ? sc.clientHeight : innerHeight;
+    toTop.classList.toggle("on", h > 0 && y > h * 0.9);
+    if (phoneMQ.matches) rootEl.classList.toggle("totop-card", !pOpen && !pcard.hidden);   // the rule lives in the phone block only
+  }
+  toTop.addEventListener("click", () => {
+    const sc = topScroller(), behavior = reduceMQ.matches ? "auto" : "smooth";
+    if (sc) sc.scrollTo({ top: 0, behavior }); else window.scrollTo({ top: 0, behavior });
+    const tgt = sc ? tabsEl.querySelector('[aria-selected="true"]') : $("h1");   // keyboard focus lands at the top too
+    if (tgt && tgt.focus) tgt.focus({ preventScroll: true });
+  });
+  addEventListener("scroll", topSync, { passive: true });
+  pScroll.addEventListener("scroll", topSync, { passive: true });
   /* keep the chosen school inside the (now shorter) map, with room for its label */
   function reveal(l) {
     const rc = svg.getBoundingClientRect();
@@ -2487,8 +2519,10 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     }
     renderRows();
     layout();
+    topSync();
   };
   if (phoneMQ.addEventListener) phoneMQ.addEventListener("change", onPhoneChange);
+  topSync();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { vvSync(); layout(); });
   if ("ResizeObserver" in window) new ResizeObserver(() => layout()).observe(svg);
   else addEventListener("resize", layout);
