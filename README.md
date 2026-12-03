@@ -5,7 +5,7 @@
 - 페이지: `index.html`
 - 사진: `story_photos/`
 - 캠퍼스 지도 자료: `campus_osm/`
-- 자료 기준일: 생활 정보 2026-11-30, 기후 평년값 1991–2020
+- 자료 기준일: 생활 정보 2026-11-30, 생활비·환경·치안·학과·주변 기관 2026-12-02~03, 기후 평년값 1991–2020
 
 숫자와 설명은 참고용입니다. 값마다 페이지 안의 [1] [2] 링크로 원래 출처를 달아 두었습니다.
 
@@ -21,6 +21,15 @@
 - U.S. Department of Housing and Urban Development(HUD), FY2027 Fair Market Rents: 시세 월세
 - U.S. Bureau of Economic Analysis(BEA), Regional Price Parities: 지역 물가
 - IRS와 각 주 세무 당국 안내: 세금 계산 규칙
+- U.S. Bureau of Labor Statistics(BLS), Average Price Data·소비자물가지수(2026-12-02 조회): 식료품 평균가격(인구조사국 권역 단위)과 식료품 물가 상승률
+- U.S. Energy Information Administration(EIA): 휘발유·가정용 전기·도시가스 가격. Source: U.S. Energy Information Administration (Gasoline and Diesel Fuel Update, 2026-12-01; Electric Power Monthly, 2026-11-24; Natural Gas Prices, 2026-11-30)
+- U.S. EPA AirData, Annual Summary Data — AQI by CBSA(2023–2025): 공기 나쁜 날 수
+- NOAA Global Monitoring Laboratory 태양 계산식: 해 뜨고 지는 시각(학과 좌표에서 계산)
+- U.S. DOT Bureau of Transportation Statistics(BTS), T-100 International Segment(2025-09~2026-08): 인천 직항 항공사·운항 실적 평균 비행시간·공항 간 거리
+- FEMA National Risk Index v1.20(2025-12), 카운티 자료, OpenFEMA에서 2026-12-02 받음: 자연재해 위험 등급. This product uses FEMA National Risk Index data but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s).
+- U.S. Department of Education, Campus Safety and Security 자료(2023·2024년): 캠퍼스 범죄 신고 건수
+- CMS NPI Registry: 병원 주소 일부
+- 15 U.S.C. 260a: 미국 일광절약시간(시차 계산)
 
 ### 그 밖의 자료
 
@@ -29,7 +38,10 @@
   - `campus_osm/*.json`(캠퍼스 탭 지도 자료)은 [OpenStreetMap](https://www.openstreetmap.org/copyright) 자료에서 만든 파생 데이터베이스입니다. © OpenStreetMap contributors이며, [Open Database License(ODbL 1.0)](https://opendatacommons.org/licenses/odbl/1-0/)로 제공합니다. 다른 라이선스는 붙이지 않았고, 다시 배포할 때도 같은 라이선스와 출처 표시를 지켜야 합니다.
 - 기상청 기후평년값 1991–2020(서울, 지점 108): 위키백과 'Template:Seoul weatherbox'에 실린 값
 - Tax Foundation 2026 주 소득세 표, 각 대학·학과·대학원생회 공식 페이지, 위키백과
-- 한인 커뮤니티·블로그 후기: 내용을 요약하고 짧게 인용했으며, 글마다 원문 링크를 달았습니다. 글쓴이의 이름과 아이디는 적지 않았습니다.
+- 각 대학의 2026년 연례 안전 보고서(Annual Security and Fire Safety Report, 2025년 범죄 신고 건수)와 밤길 안전 서비스 안내, 학과 공식 페이지(교수·학생 수, 자격시험, TA 의무), 주변 기업·연구기관의 공식 페이지: 숫자와 사실만 옮겼습니다.
+- 자동차 등록비: 캘리포니아 DMV, 노스캐롤라이나 교통국, 뉴욕주 DMV, 펜실베이니아 교통국(PennDOT), 조지아 세무국 수수료 안내(금액만 옮김). 자동차 보험료는 이용 조건상 옮겨 쓸 수 있는 자료가 없어 넣지 않았습니다.
+- Dulles 공항 공식 소식(에어프레미아 시간표), 항공사 보도자료와 언론 보도(운항 실적 집계 뒤의 노선 변동): 사실만 옮겼습니다.
+- 한인 커뮤니티·블로그 후기: 내용을 요약하고 짧게 인용했으며, 글마다 원문 링크를 달았습니다. 글쓴이의 이름과 아이디는 적지 않았습니다. 2026-12에 더한 글(공개 게시판·학생신문·학교 안내 책자)은 인용 없이 직접 요약했습니다.
 
 ### 지도 경계선
 
