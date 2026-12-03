@@ -29,6 +29,7 @@
   --land-edge: #FFFFFF;
   --coast: #9AA8B4;
   --foreign: #AFBAC4;
+  --st-nm: #86929D;   /* state names on the map: quiet, 2.7:1 on --land */
   /* Map marker palettes (one per layer, multi-hue, lightness monotone; 월 여유 diverging). Chosen with the dataviz method:
      every fill >= 3:1 on --land and --surface, neighbor CIEDE2000 >= 20 under normal, protan and deutan vision,
      and the dataviz validator's adjacent gates (OKLab ΔE >= 15 normal, >= 8 under Machado protan/deutan).
@@ -75,7 +76,7 @@
   :root:not([data-theme="light"]) {
     --bg: #0D1215; --surface: #141A1F; --surface-2: #192026; --row-on: #222B33;
     --ink: #E4EAEF; --muted: #9DABB7; --faint: #8C98A4; --line: #29333B;
-    --land: #232D34; --land-edge: #141A1F; --coast: #4F5D68; --foreign: #3D4953;
+    --land: #232D34; --land-edge: #141A1F; --coast: #4F5D68; --foreign: #3D4953; --st-nm: #65727D;
     --jan0: #506DD5; --jan1: #38C0F6; --jan2: #65ECC9; --jan3: #FCE754; --tax0: #FEF155; --tax1: #EBB6CB; --tax2: #925CCD; --time0: #FDF0D8; --time1: #9EBA41; --time2: #759083; --time3: #3174CB; --intl0: #C6FF93; --intl1: #74B9FE; --intl2: #B55760; --pr0: #FFE49C; --pr1: #06E5FE; --pr2: #1E74D4; --sn0: #FFBEA5; --sn1: #CA9CD1; --sn2: #845ED1; --na: #757F88; --m0: #FF8A4C; --m1: #D3D8DD; --m2: #169A86; --glyph: #1A1306; --warn: #F0B13E; --on-warn: #1A1306; --warn-tx: #F0B13E;
     --tmax: #FF8A5E; --tmin: #70AAE8; --band: #26313A; --rain: #3A5873; --seoul: #C3CDD6;
     --focus: #5AA2FF; --sel: #E4EAEF;
@@ -90,7 +91,7 @@
 :root[data-theme="dark"] {
   --bg: #0D1215; --surface: #141A1F; --surface-2: #192026; --row-on: #222B33;
   --ink: #E4EAEF; --muted: #9DABB7; --faint: #8C98A4; --line: #29333B;
-  --land: #232D34; --land-edge: #141A1F; --coast: #4F5D68; --foreign: #3D4953;
+  --land: #232D34; --land-edge: #141A1F; --coast: #4F5D68; --foreign: #3D4953; --st-nm: #65727D;
   --jan0: #506DD5; --jan1: #38C0F6; --jan2: #65ECC9; --jan3: #FCE754; --tax0: #FEF155; --tax1: #EBB6CB; --tax2: #925CCD; --time0: #FDF0D8; --time1: #9EBA41; --time2: #759083; --time3: #3174CB; --intl0: #C6FF93; --intl1: #74B9FE; --intl2: #B55760; --pr0: #FFE49C; --pr1: #06E5FE; --pr2: #1E74D4; --sn0: #FFBEA5; --sn1: #CA9CD1; --sn2: #845ED1; --na: #757F88; --m0: #FF8A4C; --m1: #D3D8DD; --m2: #169A86; --glyph: #1A1306; --warn: #F0B13E; --on-warn: #1A1306; --warn-tx: #F0B13E;
   --tmax: #FF8A5E; --tmin: #70AAE8; --band: #26313A; --rain: #3A5873; --seoul: #C3CDD6;
   --focus: #5AA2FF; --sel: #E4EAEF;
@@ -165,6 +166,8 @@ h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; line-height: 
 #map .outer { fill: none; stroke: var(--coast); stroke-width: 0.9; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 #map .foreign { fill: none; stroke: var(--foreign); stroke-width: 0.9; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 #map .ctry { fill: var(--faint); font: 500 11px var(--font-ui); letter-spacing: 0.3em; text-rendering: geometricPrecision; }
+#map .st-nm { fill: var(--st-nm); font: 400 10px var(--font-ui); text-rendering: geometricPrecision; pointer-events: none; }
+#map .st-ld { fill: none; stroke: var(--st-nm); stroke-width: 0.75; vector-effect: non-scaling-stroke; pointer-events: none; }
 #map .lead { fill: none; stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
 #map .truept { fill: var(--muted); }
 /* School markers and labels are HTML over the map (aligned to the SVG, placed in whole pixels with left/top, no transforms):
@@ -1155,7 +1158,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   svg.innerHTML =
     `<path class="foreign" d="${foreignD}"/><path class="land" fill-rule="evenodd" d="${landD}"/>` +
     `<path class="inner" d="${innerD}"/><path class="outer" d="${outerD}"/>` +
-    `<g id="ctry" aria-hidden="true"></g><g aria-hidden="true"><path class="lead" id="leads"/><path class="truept" id="truepts"/></g>` +
+    `<g id="stn" aria-hidden="true"></g><g id="ctry" aria-hidden="true"></g><g aria-hidden="true"><path class="lead" id="leads"/><path class="truept" id="truepts"/></g>` +
     "";
   const CTRY = [["캐나다", -100.5, 50.5], ["멕시코", -104.5, 27.8]].map(([t, lon, lat]) => {
     const [x, y] = P(lon, lat);
@@ -1166,6 +1169,131 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     $("#ctry").appendChild(el);
     return { el, x, y };
   });
+
+  /* ---------- state names ----------
+     Faint Korean names under the school markers. Each state has up to eight anchor points inside its largest outline, best
+     first: grid points ranked by the widest name box that fits around them (a few spread over the state, a few small shifts),
+     found once from these same outlines (us-atlas states-10m, the map's source), so odd shapes (미시간, 플로리다, 루이지애나,
+     아이다호) get a real interior spot. A name shows at the first anchor where its box fits inside the state at the current
+     zoom, lies in view and clears every school dot, label and leader and the value tag; otherwise it is left out (small states
+     show only when zoomed in). 뉴햄프셔 and 메릴랜드 have schools, so when they do not fit inside they may sit at sea next to
+     their coast with a short leader. */
+  const STN = [
+    ["워싱턴", [[-120.12, 46.79], [-119.87, 47.01], [-119.67, 47.38], [-119.63, 46.8], [-120.62, 46.79], [-118.53, 48.41]]],
+    ["오리건", [[-120.57, 43.55], [-120.55, 44.02], [-120.67, 44.34], [-120.92, 43.49], [-120.86, 43.84]]],
+    ["캘리포니아", [[-118.24, 35.32], [-118.53, 35.73], [-117.7, 35.19], [-118.98, 36.1], [-119.44, 36.47], [-119.74, 36.88], [-122.19, 40.8], [-116.28, 34.29]]],
+    ["네바다", [[-116.99, 40.21], [-117.03, 39.88], [-116.99, 40.71], [-116.8, 39.58], [-117.22, 40.51], [-116, 38.23]]],
+    ["아이다호", [[-114.04, 43.07], [-114.03, 43.55], [-113.68, 43.28], [-114.39, 43.34], [-114.44, 43.01], [-115.28, 45]]],
+    ["몬태나", [[-109.06, 47.31], [-109.27, 47.07], [-108.98, 46.88], [-108.92, 46.57], [-109.58, 47.37], [-113.85, 48.31]]],
+    ["와이오밍", [[-107.53, 42.27], [-107.53, 43.23], [-107.57, 42.55], [-107.48, 42.94], [-107.58, 43.51], [-105.95, 44.51], [-109.52, 44.39]]],
+    ["유타", [[-111.52, 38.57], [-111.53, 39.16], [-111.53, 39.74], [-111.45, 38.23], [-111.33, 38.83], [-112.43, 40.45], [-110.11, 40.03]]],
+    ["애리조나", [[-111.77, 33.63], [-111.9, 35.59], [-111.85, 33.35], [-111.69, 33.9], [-111.71, 35.35], [-111.54, 35.9], [-110.21, 31.85]]],
+    ["콜로라도", [[-105.52, 38.09], [-105.55, 38.37], [-105.52, 39.32], [-105.48, 39.04], [-105.59, 38.65], [-103.92, 40.47], [-107.45, 40.58]]],
+    ["뉴멕시코", [[-106.04, 33.46], [-106.09, 32.74], [-105.99, 33.11], [-106.04, 34.54], [-106.08, 33.82], [-106.08, 35.97]]],
+    ["노스다코타", [[-100.35, 46.69], [-100.36, 46.96], [-100.54, 47.23], [-100.56, 47.51], [-100.58, 47.78], [-102.43, 48.67]]],
+    ["사우스다코타", [[-100.3, 43.96], [-100.19, 44.73], [-100.17, 44.42], [-100.12, 43.66], [-99.99, 44.12]]],
+    ["네브래스카", [[-100.27, 41.82], [-99.9, 41.77], [-100.47, 42.09], [-100.63, 41.74], [-100.1, 42.1]]],
+    ["캔자스", [[-98.37, 38.16], [-98.53, 38.42], [-98.55, 38.81], [-97.89, 38.1], [-98.67, 38.02]]],
+    ["오클라호마", [[-97.25, 35.19], [-97.25, 35.48], [-97.26, 35.78], [-97.26, 36.08], [-97.27, 36.38], [-99.25, 36.79]]],
+    ["텍사스", [[-98.4, 31.5], [-98.42, 31.95], [-98.68, 31.72], [-98.7, 32.17], [-98.12, 31.28], [-102.75, 31.33]]],
+    ["미네소타", [[-94.17, 47.64], [-94.34, 47.4], [-94.5, 47.16], [-93.69, 47.64], [-94.65, 47.89], [-94.27, 43.98], [-94.69, 45.81]]],
+    ["아이오와", [[-93.38, 42.13], [-93.76, 42.85], [-93.64, 42.39], [-93.52, 41.87], [-93.91, 42.59]]],
+    ["미주리", [[-92.29, 37.31], [-91.87, 37.2], [-92.41, 37.6], [-92.52, 38.26], [-92.53, 37.98], [-92.91, 39.13]]],
+    ["아칸소", [[-92.36, 35.84], [-92.47, 35.54], [-92.49, 35.24], [-92.6, 34.94], [-92.06, 35.53], [-92.84, 34.12]]],
+    ["루이지애나", [[-91.72, 30.29], [-91.71, 30.62], [-92.05, 30.22], [-91.39, 30.36], [-92.04, 30.55], [-92.61, 32.47]]],
+    ["위스콘신", [[-90.31, 45.36], [-90.33, 45.08], [-90.11, 44.8], [-89.95, 45.25], [-90.29, 45.64], [-89.48, 43.75]]],
+    ["일리노이", [[-89.43, 40.01], [-89.31, 40.36], [-89.28, 39.77], [-89.27, 40.82], [-89.77, 40.15], [-88.95, 41.39], [-89.06, 38.48]]],
+    ["미시간", [[-84.43, 43.14], [-84.56, 42.89], [-84.69, 42.64], [-84.81, 42.38], [-84.06, 43.19], [-85.03, 44.32], [-85.3, 42.08]]],
+    ["인디애나", [[-86.19, 39.32], [-86.18, 39.93], [-86.17, 40.46], [-86.16, 39.58], [-86.17, 40.99], [-86.14, 40.19], [-85.82, 41.49], [-86.85, 38.4]]],
+    ["오하이오", [[-82.69, 40.96], [-82.75, 40.65], [-82.81, 40.34], [-82.87, 40.03], [-82.43, 40.38], [-83.34, 39.44]]],
+    ["켄터키", [[-84.92, 37.35], [-86.16, 37.21], [-84.26, 37.67], [-85.4, 37.21], [-84.45, 37.44], [-86.62, 37.19], [-83.7, 38.24]]],
+    ["테네시", [[-87.45, 35.75], [-86.92, 35.76], [-86.39, 35.77], [-86.02, 35.93], [-87.81, 35.68], [-85.3, 36.06]]],
+    ["미시시피", [[-89.9, 31.43], [-89.68, 33.36], [-89.7, 33.05], [-89.57, 33.76], [-89.8, 31.73], [-89.65, 32.74], [-89.29, 34.56]]],
+    ["앨라배마", [[-86.72, 32.3], [-86.76, 31.99], [-86.79, 31.68], [-86.76, 32.61], [-86.8, 32.92], [-86.86, 33.75]]],
+    ["조지아", [[-83.11, 31.99], [-83.15, 31.71], [-83.17, 32.28], [-83.21, 32.66], [-82.81, 31.86], [-83.74, 33.47]]],
+    ["플로리다", [[-81.38, 27.29], [-82.48, 29.95], [-83.65, 30.32], [-83.31, 30.28], [-85.04, 30.47], [-84.69, 30.43], [-84.34, 30.4], [-84, 30.36]]],
+    ["사우스캐롤라이나", [[-80.75, 34.14], [-81.19, 34.52], [-80.7, 33.88], [-80.8, 34.41], [-81.14, 34.26]]],
+    ["노스캐롤라이나", [[-79.79, 35.4], [-79.42, 35.41], [-80.15, 35.38], [-79.54, 35.69], [-79.31, 35.91], [-77.15, 35.85]]],
+    ["버지니아", [[-78.66, 37.23], [-78.38, 37.7], [-78.36, 37.11], [-78.29, 37.4], [-79.02, 37.06], [-81.35, 36.92], [-78.19, 38.49], [-77.11, 36.85]]],
+    ["웨스트버지니아", [[-80.46, 38.92], [-81.31, 38.12], [-80.92, 38.6], [-81.07, 38.32], [-80.13, 39.1], [-81.27, 37.82]]],
+    ["메릴랜드", [[-77.04, 39.5], [-77.01, 39.23], [-77.42, 39.56], [-76.63, 39.55], [-75.48, 38.34], [-76.82, 38.49], [-76.77, 39.04], [-79.2, 39.62]]],
+    ["델라웨어", [[-75.39, 38.61], [-75.56, 39.05], [-75.62, 39.32]]],
+    ["펜실베이니아", [[-77.79, 41.3], [-77.84, 40.61], [-77.87, 41], [-77.46, 40.56], [-78.14, 40.47]]],
+    ["뉴저지", [[-74.96, 39.55], [-74.49, 40.91], [-74.67, 40.63], [-74.43, 40.34], [-74.51, 39.89], [-74.6, 39.59], [-74.92, 39.29], [-74.87, 39.85]]],
+    ["뉴욕", [[-74.99, 42.62], [-74.88, 42.98], [-75.35, 42.58], [-74.79, 43.25], [-74.87, 43.55], [-77.4, 42.7], [-74.79, 43.82]]],
+    ["코네티컷", [[-72.66, 41.68], [-72.92, 41.5], [-72.35, 41.54], [-72.97, 41.83], [-72.32, 41.85]]],
+    ["로드아일랜드", [[-71.57, 41.86], [-71.61, 41.42]]],
+    ["매사추세츠", [[-72.09, 42.37], [-72.5, 42.32], [-71.75, 42.25], [-71.65, 42.51], [-72.84, 42.23], [-71.11, 42.06]]],
+    ["버몬트", [[-72.57, 44.67], [-72.73, 44.1], [-72.72, 44.37], [-72.21, 44.76], [-72.8, 43.79], [-72.88, 44.83], [-72.83, 43.48], [-72.91, 42.9]]],
+    ["뉴햄프셔", [[-71.63, 43.16], [-71.68, 43.47], [-71.58, 43.74], [-71.88, 42.92], [-71.51, 44.03], [-71.27, 43.1], [-71.37, 44.3]]],
+    ["메인", [[-69.06, 45.21], [-69.11, 45.52], [-69.08, 45.82], [-69.46, 45.1], [-69, 46.2], [-68.68, 45.04], [-70.05, 44.52]]],
+  ];
+  const STN_SEA = { 뉴햄프셔: [[-70.45, 42.95], [-71, 43.1]], 메릴랜드: [[-74.85, 38.2], [-75.45, 38.3]] };   // [left end of the name at sea, point in the state]
+  const ringPx = GEO.r.map((refs) => {
+    const pts = [];
+    refs.forEach((i, j) => (i >= 0 ? arcs[i] : arcs[~i].slice().reverse()).forEach((p, q) => { if (!j || q) pts.push(p); }));
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    return { pts, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  });
+  const inRing = (x, y, pts) => {
+    let c = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  const segCuts = (a, c, b) => {   // does segment a–c meet box b (Liang–Barsky)
+    let t0 = 0, t1 = 1;
+    const dx = c[0] - a[0], dy = c[1] - a[1];
+    for (const [p, q] of [[-dx, a[0] - b.x0], [dx, b.x1 - a[0]], [-dy, a[1] - b.y0], [dy, b.y1 - a[1]]]) {
+      if (p === 0) { if (q < 0) return false; continue; }
+      const t = q / p;
+      if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+    }
+    return true;
+  };
+  const ringCuts = (r, b) => r.x0 < b.x1 && b.x0 < r.x1 && r.y0 < b.y1 && b.y0 < r.y1 && r.pts.some((p, i) => i > 0 && segCuts(r.pts[i - 1], p, b));
+  const boxIn = (b, r) => [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].every(([x, y]) => inRing(x, y, r.pts)) && !ringCuts(r, b);
+  const boxAtSea = (b) => ringPx.every((r) => !ringCuts(r, b) && !inRing((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, r.pts));
+  const STATES = STN.map(([t, pts]) => {
+    const el = document.createElementNS(NS, "text");
+    el.setAttribute("class", "st-nm");
+    el.setAttribute("text-anchor", "middle");
+    el.setAttribute("dy", "0.35em");
+    el.textContent = t;
+    $("#stn").appendChild(el);
+    const an = pts.map(([lon, lat]) => P(lon, lat)), sea = STN_SEA[t];
+    const s = { t, el, an, ring: ringPx.find((r) => inRing(an[0][0], an[0][1], r.pts)), key: "", w: 0, h: 0, fit: [] };
+    if (sea) {
+      s.sea = { at: P(...sea[0]), to: P(...sea[1]), ld: document.createElementNS(NS, "path") };
+      s.sea.ld.setAttribute("class", "st-ld");
+      $("#stn").appendChild(s.sea.ld);
+    }
+    return s;
+  });
+  let stGen = 0;   // bumped when the web font arrives, so the names are measured again
+  function stMeasure() {
+    const key = `${phoneMQ.matches}|${stGen}`;
+    STATES.forEach((s) => {
+      if (s.key === key) return;
+      const len = s.el.getComputedTextLength();
+      if (!len) return;
+      const bb = s.el.getBBox();   // the text's box around its anchor, in screen pixels (the element is scaled by 1/k)
+      s.key = key;
+      s.w = len;   // about the ink of the name: the advance width by one em, for the fit inside the state
+      s.h = parseFloat(getComputedStyle(s.el).fontSize) || 10;
+      s.bb = { x0: bb.x - 1, y0: bb.y, x1: bb.x + bb.width + 1, y1: bb.y + bb.height };
+      s.fit = s.an.map(([x, y]) => {   // the largest SVG-units-per-pixel at which the name box still fits inside the state
+        let lo = 0, hi = 40;
+        for (let it = 0; it < 16; it++) {
+          const m = (lo + hi) / 2, hw = (m * s.w) / 2, hh = (m * s.h) / 2;
+          if (boxIn({ x0: x - hw, x1: x + hw, y0: y - hh, y1: y + hh }, s.ring)) lo = m; else hi = m;
+        }
+        return lo;
+      });
+    });
+  }
 
   /* ---------- campuses and markers ---------- */
   const S = D.seoul;
@@ -1318,11 +1446,51 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     });
     $("#leads").setAttribute("d", lead);
     $("#truepts").setAttribute("d", pts);
+    /* state names, after the school labels: never on a dot, label, leader or the corner credit */
+    stMeasure();
+    const obs = dots.map((d, i) => { const e = locs[i].id === current ? 9 : 3; return { x0: d.x0 - e, y0: d.y0 - e, x1: d.x1 + e, y1: d.y1 + e }; });
+    got.forEach((o, i) => {
+      if (!o) return;
+      const b = o[1], n = nodes[i];
+      obs.push({ x0: b.x0 - 2, y0: b.y0 - 1, x1: b.x1 + 2, y1: b.y1 + 1 });
+      if (o[2]) obs.push({ x0: Math.min(n.x, b.x0) - 1, y0: Math.min(n.y, b.y0) - 1, x1: Math.max(n.x, b.x1) + 1, y1: Math.max(n.y, b.y1) + 1 });
+    });
+    nodes.forEach((n) => { if (Math.hypot(n.x - n.x0, n.y - n.y0) > 2.5) obs.push({ x0: Math.min(n.x, n.x0) - 2, y0: Math.min(n.y, n.y0) - 2, x1: Math.max(n.x, n.x0) + 2, y1: Math.max(n.y, n.y0) + 2 }); });
+    const crd = document.querySelector(".map-cr");
+    if (crd && crd.offsetParent) { const a = crd.getBoundingClientRect(); obs.push({ x0: a.left - rc.left - offX, y0: a.top - rc.top - offY, x1: a.right - rc.left - offX, y1: a.bottom - rc.top - offY }); }
+    const free = (b) => b.x0 >= 2 && b.x1 <= VW - 2 && b.y0 >= 2 && b.y1 <= VH - 2 && !obs.some((o) => over(o, b));
+    STATES.forEach((s) => {
+      let at = null, ld = "";
+      for (let j = 0; s.w && j < s.an.length && !at; j++) {
+        if (s.fit[j] * k < 1) continue;   // the name does not fit inside the state at this zoom
+        const x = (s.an[j][0] - vb.x) * k, y = (s.an[j][1] - vb.y) * k;
+        if (free({ x0: x + s.bb.x0, x1: x + s.bb.x1, y0: y + s.bb.y0, y1: y + s.bb.y1 })) at = s.an[j];
+      }
+      if (!at && s.sea && s.w) {
+        const X = (s.sea.at[0] - vb.x) * k, Y = (s.sea.at[1] - vb.y) * k, to = [(s.sea.to[0] - vb.x) * k, (s.sea.to[1] - vb.y) * k];
+        seek: for (const dy of [0, 6, -6, 12, -12, 18, -18, 24]) for (const dx of [0, 8, 16, 24]) {
+          const cx = X + dx + s.w / 2, ly = Y + dy, lx = X + dx - 2;
+          const b = { x0: cx + s.bb.x0, x1: cx + s.bb.x1, y0: ly + s.bb.y0, y1: ly + s.bb.y1 };
+          if (!free(b) || !boxAtSea({ x0: b.x0 / k + vb.x, x1: b.x1 / k + vb.x, y0: b.y0 / k + vb.y, y1: b.y1 / k + vb.y })) continue;
+          if (obs.some((o) => segCuts(to, [lx, ly], o))) continue;
+          at = [cx / k + vb.x, ly / k + vb.y];
+          ld = `M${s.sea.to[0].toFixed(2)},${s.sea.to[1].toFixed(2)}L${(lx / k + vb.x).toFixed(2)},${at[1].toFixed(2)}`;
+          break seek;
+        }
+      }
+      s.on = !!at;
+      if (at) { const x = (at[0] - vb.x) * k + offX, y = (at[1] - vb.y) * k + offY; s.box = { x0: x + s.bb.x0, x1: x + s.bb.x1, y0: y + s.bb.y0, y1: y + s.bb.y1 }; }
+      s.el.style.visibility = at ? "" : "hidden";
+      s.el.setAttribute("data-at", at ? (ld ? "sea" : "in") : "none");
+      if (at) s.el.setAttribute("transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)}) scale(${(1 / k).toFixed(4)})`);
+      if (s.sea) s.sea.ld.setAttribute("d", ld);
+    });
     CTRY.forEach((c) => c.el.setAttribute("transform", `translate(${c.x.toFixed(2)} ${c.y.toFixed(2)}) scale(${(1 / k).toFixed(4)})`));
     showTag(tagId);
   }
   function showTag(id) {
     tagId = id;
+    stTag(null);
     if (phoneMQ.matches) {
       mkTag.hidden = true;
       const pv = document.getElementById("pc-val");
@@ -1339,6 +1507,15 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     const tw = mkTag.offsetWidth || 190, right = l.sx + 14 + tw <= W0 - 2;   // the tag stays inside the map on either side
     ts.top = `${l.sy + (l.lbl ? -14 : 4) - 12}px`;
     if (right) { ts.left = `${l.sx + 14}px`; ts.right = ""; } else { ts.right = `${Math.min(W0 - (l.sx - 14), W0 - tw - 2)}px`; ts.left = ""; }
+    const a = mkTag.getBoundingClientRect();
+    stTag({ x0: a.left - rcm.left - 2, y0: a.top - rcm.top - 2, x1: a.right - rcm.left + 2, y1: a.bottom - rcm.top + 2 });
+  }
+  function stTag(t) {   // state names under the value tag step aside until the tag moves
+    STATES.forEach((s) => {
+      const off = !s.on || (t && s.box.x0 < t.x1 && t.x0 < s.box.x1 && s.box.y0 < t.y1 && t.y0 < s.box.y1);
+      s.el.style.visibility = off ? "hidden" : "";
+      if (s.sea) s.sea.ld.style.visibility = off ? "hidden" : "";
+    });
   }
 
   /* Region zoom keeps the frame's aspect ratio so the map height never jumps */
@@ -2578,7 +2755,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   };
   if (phoneMQ.addEventListener) phoneMQ.addEventListener("change", onPhoneChange);
   topSync();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { vvSync(); layout(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { stGen++; vvSync(); layout(); });
   if ("ResizeObserver" in window) new ResizeObserver(() => layout()).observe(svg);
   else addEventListener("resize", layout);
 
@@ -2604,7 +2781,7 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
     globalThis.__CLM_CHECK__({ D, locs, TABS, renderTab, renderHead, rowHTML, legendHTML, setMetric, valueText, colorOf, M, P, W, H, FULL, EAST, FOOT,
       COLS, lowOf, binOf, isEst, isNeg, sortBy, sortedCampuses, setTheme, getTheme: () => theme, setWx, wxBins, wxLegend, WXM,
       renderStory, sketchSVG, seasonStrip, openStory, closeStory, chart, monthTip, tipShow, tipHide, getTip: () => tipHit, isStoryOpen: () => sv.open, storyBox, jumpView, getVB: () => Object.assign({}, vb),
-      cmDecode, campusHTML, tCampus, cmInts, CM_CAT, openPanel, closePanel, backToMap, closeCard, isPanelOpen: () => pOpen, isCardOpen: () => !pcard.hidden, phoneFit, cardHTML, select, setTab: (t) => setTab(t, false) });
+      STATES, boxIn, boxAtSea, cmDecode, campusHTML, tCampus, cmInts, CM_CAT, openPanel, closePanel, backToMap, closeCard, isPanelOpen: () => pOpen, isCardOpen: () => !pcard.hidden, phoneFit, cardHTML, select, setTab: (t) => setTab(t, false) });
   }
 })();
 </script>
