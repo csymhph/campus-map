@@ -30,7 +30,6 @@
 - U.S. Department of Education, Campus Safety and Security 자료(2023·2024년): 캠퍼스 범죄 신고 건수
 - CMS NPI Registry: 병원 주소 일부
 - 15 U.S.C. 260a: 미국 일광절약시간(시차 계산)
-- NSF NCSES, Higher Education Research and Development Survey FY2025, 표 14(https://ncses.nsf.gov/pubs/nsf27308): 학교 소개의 대학 연구개발비와 순위
 
 ### 그 밖의 자료
 
@@ -44,6 +43,7 @@
 - Dulles 공항 공식 소식(에어프레미아 시간표), 항공사 보도자료와 언론 보도(운항 실적 집계 뒤의 노선 변동): 사실만 옮겼습니다.
 - 학교 소개(요약 탭)
   - ShanghaiRanking, Academic Ranking of World Universities 2026(https://www.shanghairanking.com/rankings/arwu/2026)과 Global Ranking of Academic Subjects 2026, Statistics(https://www.shanghairanking.com/rankings/gras/2026/AS0502): 순위 숫자만 옮겼습니다.
+  - 미국 국립과학재단(NSF) NCSES 고등교육 연구개발비 조사(HERD) FY2025 표 14(https://ncses.nsf.gov/pubs/nsf27308): 대학별 연구개발비와 순위. 미국 연방정부 자료(공공 영역)
   - 위키백과(CC BY-SA 4.0, 2026-12-03 판): 사실만 가져와 직접 썼습니다. 쓴 문서는 페이지의 '조사 방법과 확인 상태'에 링크로 적었습니다.
   - 카네기 분류 2025(R1)와 각 대학·학과 공식 페이지: 사실만 옮겼습니다.
 - 한인 커뮤니티·블로그 후기: 내용을 요약하고 짧게 인용했으며, 글마다 원문 링크를 달았습니다. 글쓴이의 이름과 아이디는 적지 않았습니다. 2026-12에 더한 글(공개 게시판·학생신문·학교 안내 책자)은 인용 없이 직접 요약했습니다.
