@@ -30,6 +30,7 @@
 - U.S. Department of Education, Campus Safety and Security 자료(2023·2024년): 캠퍼스 범죄 신고 건수
 - CMS NPI Registry: 병원 주소 일부
 - 15 U.S.C. 260a: 미국 일광절약시간(시차 계산)
+- Federal Reserve Board, Foreign Exchange Rates G.5 (Monthly), 2026-12-01 발표(https://www.federalreserve.gov/releases/g5/current/default.htm): 원화 어림값의 환율. 2026년 11월 평균 1달러 = 1,341.7673원(뉴욕 정오 매입률의 월평균). 연준 이사회 자료는 퍼블릭 도메인이며 출처로 이사회를 밝힙니다.
 
 ### 그 밖의 자료
 
@@ -82,6 +83,7 @@ THIS SOFTWARE.
 
 - 사진 88장은 모두 위키미디어 공용(Wikimedia Commons)에서 받았습니다.
 - 화면용으로 크기를 줄이고(긴 변 1,200~1,400px) JPEG로 다시 압축했습니다. 표에 적은 5장은 가운데를 16:9로 잘라 냈습니다.
+- 사진마다 같은 사진을 긴 변 800px로 더 줄인 작은 판(파일 이름 끝 `-800.jpg`)을 함께 두고, 작은 화면과 패널의 띠 사진에 씁니다. 작은 판의 작가와 라이선스는 아래 표의 원본 줄과 같습니다.
 - 각 파일은 원래 라이선스를 따릅니다. CC BY-SA 사진을 고친 파일도 같은 CC BY-SA 라이선스로 배포합니다.
 
 | 학교 | 파일 | 작가 | 라이선스 | 원본 | 변경 |
