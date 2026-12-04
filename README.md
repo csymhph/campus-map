@@ -70,6 +70,10 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 ```
 
+### 링크 미리보기 이미지
+
+- `og.jpg`(카카오톡 등에서 링크를 보낼 때 보이는 그림)는 이 페이지의 지도를 그대로 그린 것입니다. 자료 출처는 위와 같습니다: 학과 좌표 일부 © OpenStreetMap contributors(ODbL 1.0), 주 경계 us-atlas(위 ISC 고지, 미국 인구조사국 자료), 점 색은 NOAA 1991–2020 평년값입니다. 그림 안에도 이 출처를 적었습니다.
+
 ### 글꼴
 
 - IBM Plex Sans KR, IBM Plex Mono(SIL Open Font License 1.1). Google Fonts에서 불러옵니다.
